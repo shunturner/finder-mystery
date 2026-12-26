@@ -78,15 +78,15 @@
   // 話を聞く相手と、向かう場所
   const meet = (p) => `<section class="meet">${face(p.id)}<dl><dt>話を聞く相手</dt><dd>${esc(p.name)}</dd><dt>向かう場所</dt><dd>${esc(p.place)}</dd></dl>
     <a class="sub" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.map)}">地図で開く</a></section>`;
-  const uploader = (button) => `<section class="card"><div id="pre"></div>
-      <label class="sub file"><span id="pick"></span><input id="file" type="file" accept="image/*"></label>
+  const uploader = (button) => `<section class="card">
+      <label class="file"><span id="pre"></span><span class="sub" id="pick"></span><input id="file" type="file" accept="image/*"></label>
       <p id="result" class="result" role="status"></p></section>
     <button class="main" id="go" data-label="${esc(button)}"></button>`;
   // 写真を載せるまで次へ進めない
   const bindUpload = (key) => {
     const show = () => {
       const has = !!photos[key];
-      $('pre').innerHTML = has ? `<img class="figure" src="${esc(photos[key])}" alt="載せた写真">` : '';
+      $('pre').innerHTML = has ? `<img class="figure" src="${esc(photos[key])}" alt="載せた写真">` : '<span class="blank">ここに写真が入ります</span>';
       $('pick').textContent = has ? '別の写真に変える' : '写真を載せる';
       $('go').disabled = !has;
       $('go').textContent = has ? $('go').dataset.label : '写真を載せると進めます';
@@ -218,7 +218,7 @@
     if (PREVIEW) {
       step = Math.min(+params.get('preview') || 0, STEPS.length - 1);
       const sample = ['station', 'street', 'building'];
-      STEPS.slice(0, step + 1).forEach((x, i) => { const key = x.type === 'photo' ? x.key : x.type === 'visit' && x.person; if (key) photos[key] = `images/bg-${sample[i % 3]}.jpg`; });
+      STEPS.slice(0, step).forEach((x, i) => { const key = x.type === 'photo' ? x.key : x.type === 'visit' && x.person; if (key) photos[key] = `images/bg-${sample[i % 3]}.jpg`; });
     } else {
       try { step = Math.max(STEPS.findIndex((s) => stepId(s) === localStorage.getItem('finder5w_step')), 0); } catch (e) { /* 最初から */ }
       try { await loadPhotos(); } catch (e) { notice('このブラウザでは写真を残せません。プライベートモードを切って、開き直してください。'); }

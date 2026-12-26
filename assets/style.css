@@ -48,8 +48,8 @@ blockquote p { font-family: var(--mincho); font-size: 18px; line-height: 2; }
 .tell { color: #fff; font-family: var(--mincho); font-size: 18px; line-height: 2.1; text-shadow: 0 1px 12px #000, 0 0 3px #000a; }
 .face { display: block; width: 76px; height: auto; }
 blockquote .face { float: left; margin: 0 14px 6px 0; }
-.meet { display: grid; grid-template-columns: 104px 1fr; gap: 0 18px; align-items: center; }
-.meet .face { width: 104px; }
+.meet { display: grid; grid-template-columns: 92px 1fr; gap: 0 14px; align-items: center; }
+.meet .face { width: 92px; }
 .meet .sub { grid-column: 1 / -1; }
 .choices .face { width: 46px; }
 .suspects ul { padding: 0; list-style: none; }
@@ -59,7 +59,7 @@ blockquote .face { float: left; margin: 0 14px 6px 0; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
 .meet dl { margin: 0 0 14px; }
 .meet dt { font-size: 14px; color: var(--soft); }
-.meet dd { margin: 0 0 8px; font-family: var(--mincho); font-size: 22px; font-weight: 700; line-height: 1.5; }
+.meet dd { margin: 0 0 8px; font-family: var(--mincho); font-size: 19px; font-weight: 700; line-height: 1.5; word-break: auto-phrase; }
 /* 秘密の1行 */
 .big { padding: 40px 0; color: #fff; font-family: var(--mincho); font-size: clamp(24px, 8vw, 44px); font-weight: 700; line-height: 1.7; word-break: auto-phrase; }
 .frame { padding: 16px; background: #fdfbf6; border: 9px solid #2b1a12; box-shadow: 0 14px 26px #000a; }
@@ -75,7 +75,10 @@ button { cursor: pointer; }
 .main { border: 0; background: var(--lamp); color: var(--ink); }
 .main:disabled { background: #d5d0c6; color: #5a5650; cursor: default; }
 .sub { border: 2px solid var(--night); background: var(--paper); color: var(--night); text-decoration: none; cursor: pointer; }
-.file { position: relative; margin-top: 14px; }
+.file { display: grid; gap: 14px; position: relative; cursor: pointer; }
+/* まだ写真がないときの、空の枠 */
+.blank { display: grid; place-content: center; justify-items: center; gap: 12px; aspect-ratio: 4 / 3; border: 2px dashed #8d8371; border-radius: 4px; background: #efe5d2; color: #5a5243; font-size: 15px; }
+.blank::before { content: '＋'; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--night); font-size: 26px; line-height: 1; }
 .file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 :is(button, a, input):focus-visible, .file:focus-within, .choices label:focus-within { outline: 3px solid #2f8ba0; outline-offset: 2px; }
 form label[for] { display: block; font-size: 14px; }
@@ -83,7 +86,7 @@ form label[for] { display: block; font-size: 14px; }
 .row input { flex: 1; min-height: 52px; padding: 8px 12px; border: 2px solid var(--night); border-radius: 4px; background: #fff; color: var(--ink); }
 .row .main { width: auto; white-space: nowrap; }
 .result:not(:empty) { margin: 10px 0; font-weight: 700; color: var(--brick); }
-.figure { display: block; width: 100%; margin-top: 14px; }
+.figure { display: block; width: 100%; }
 .why { color: #fff; font-size: clamp(16px, 5.1vw, 24px); text-align: center; text-shadow: 0 1px 12px #000, 0 0 3px #000a; }
 .case { display: grid; gap: 18px; }
 .case + .case { margin-top: 22px; }
