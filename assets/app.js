@@ -13,7 +13,9 @@
 
   // ---------- 保存 ----------
   const notice = (m) => { $('notice').textContent = m || ''; $('notice').hidden = !m; };
-  const saveStep = () => { if (!PREVIEW) try { localStorage.setItem('finder5w_step', step); } catch (e) { /* 保存できなくても続ける */ } };
+  // 番号でなく画面の名前で覚える（画面を足したり減らしたりしても、同じ画面から続けられる）
+  const stepId = (s) => [s.type, s.no || s.key || s.person || s.name].join(':');
+  const saveStep = () => { if (!PREVIEW) try { localStorage.setItem('finder5w_step', stepId(STEPS[step])); } catch (e) { /* 保存できなくても続ける */ } };
   let step = 0;
   const photos = {}; // 'team'・'walk'・'city'・容疑者の id → 画像のURL
   const openDb = () => new Promise((ok, ng) => {
@@ -208,7 +210,7 @@
       const sample = ['station', 'street', 'building'];
       STEPS.slice(0, step + 1).forEach((x, i) => { const key = x.type === 'photo' ? x.key : x.type === 'visit' && x.person; if (key) photos[key] = `images/bg-${sample[i % 3]}.jpg`; });
     } else {
-      try { step = Math.min(Math.max(+localStorage.getItem('finder5w_step') || 0, 0), STEPS.length - 1); } catch (e) { /* 最初から */ }
+      try { step = Math.max(STEPS.findIndex((s) => stepId(s) === localStorage.getItem('finder5w_step')), 0); } catch (e) { /* 最初から */ }
       try { await loadPhotos(); } catch (e) { notice('このブラウザでは写真を残せません。プライベートモードを切って、開き直してください。'); }
     }
     render();
