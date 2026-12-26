@@ -5,18 +5,21 @@
 window.GAME = {
   title: '謎解きミート 〜答えはファインダーの中に〜', // 表紙の文字は images/title-cover.png
 
-  // 謎（Canva「謎解きの問題（編集用）」から書き出した画像）。番号は case の番号
+  // 謎（Canva「謎解きの問題（編集用）」から書き出した画像）。番号は画面に出る case の番号
+  //   4〜6 は Canva と番号が違う（4＝Canvaの6、5＝Canvaの4、6＝Canvaの5）。元の画像は shitami/nazo-original/
   //   answers … 正解（いくつでも。ひらがな/カタカナ、全角/半角、大文字/小文字の違いは自動で同じ扱い）
   puzzles: {
     1: { answers: ['カレー'], alt: '31−45＝？（？は上下が逆さま）' },
     2: { answers: ['ノート'], alt: '20：20：20＝ヘ、13：30：40＝イ。このとき、13：40：40ー15：00：30＝？' },
     3: { answers: ['9', '九', 'nine', 'ナイン'], alt: '1→8→2→1、9→8→10→9、3→8→3、13→？→8→13。？に入る1桁の数字は何か' },
-    4: { answers: ['かもしか'], alt: '時間の中心、物語のはじまり、お話の終わり、世界の真ん中' },
-    5: { answers: ['アイマスク'], alt: '「いろつとろ」の左と「であやれま」の右に、共通して入る5文字の言葉は？' },
-    6: { answers: ['えび', '3', '3えび', '海老'], alt: '742÷1386＝59。1い 2お 3き 4で 5ど 6の 7び 8も 9れ。①いか ②うに ③えび ④たび' },
+    4: { answers: ['えび', '3', '3えび', '海老'], alt: '742÷1386＝59。1い 2お 3き 4で 5ど 6の 7び 8も 9れ。①いか ②うに ③えび ④たび' },
+    5: { answers: ['かもしか'], alt: '時間の中心、物語のはじまり、お話の終わり、世界の真ん中' },
+    6: { answers: ['アイマスク'], alt: '「いろつとろ」の左と「であやれま」の右に、共通して入る5文字の言葉は？' },
     7: { answers: ['スパイス', 'spice'], alt: '色のついた形が並んでいる。カタカナで答えよ' },
     8: { answers: ['ナノハナ', '菜の花'], alt: '4本の線の上に、1から4の番号がついた丸がある' },
   },
+
+  why: '謎を解いて容疑者の場所を知ろう', // 謎の画面の一番上に出す、解く理由
 
   // 容疑者5人（訪ねる順番）
   //   place … 向かう場所   map … 地図で検索する言葉
@@ -59,7 +62,7 @@ window.GAME = {
   ],
 
   // 進む順番。上から1画面ずつ
-  //   story … 読む画面   puzzle … 謎   photo … 写真を載せる画面   visit … 話を聞いて、その場所で撮る画面
+  //   story … 読む画面   puzzle … 謎（no に2つ並べると同時に出る。why で解く理由を変えられる）   photo … 写真を載せる画面   visit … 話を聞いて、その場所で撮る画面
   //   after … 写真を載せたあとの話   pick … 人を選ぶ画面   show … 写真展
   //   文章の部品： { text } 地の文  { letter } 手紙  { say, name } 話し言葉  { big } 大きく出す1行  { image } 画像  { suspects } 容疑者5人の一覧
   steps: [
@@ -107,17 +110,17 @@ window.GAME = {
 ここへ来るまでの道で、何人かで集まって、とびっきり楽しそうな写真を撮るんだ。
 若いころ、ウォルターとよくやった遊びでね。
 着いたら、見せ合うんだよ` }] },
-    { type: 'visit', person: 'nakama', bg: 'street' },
+    { type: 'visit', person: 'nakama', bg: 'street', noMeet: true },
     { type: 'after', person: 'nakama', bg: 'street' },
 
-    { type: 'puzzle', no: 3, person: 'kisha', bg: 'street' },
+    { type: 'puzzle', no: [3, 4], person: 'kisha', bg: 'street' },
     { type: 'visit', person: 'kisha', bg: 'street' },
     { type: 'after', person: 'kisha', bg: 'street' },
 
     { type: 'photo', name: '心が動いた写真を撮るミッション', key: 'city', person: 'shushuka', bg: 'street', button: '写真を見せる', parts: [{ name: '写真の収集家', say: `私の話を聞きたいのかね。
 それなら、街を歩いて、心が動いたものを一枚撮ってきてくれ。
 その写真を見せてもらえたら、続きを話そう` }] },
-    { type: 'puzzle', no: 4, person: 'shushuka', bg: 'street', parts: [{ name: '写真の収集家', say: `これはいい。気に入ったよ。
+    { type: 'puzzle', no: 5, person: 'shushuka', bg: 'street', parts: [{ name: '写真の収集家', say: `これはいい。気に入ったよ。
 では、もうひとつ。
 この問いに答えられたら、私のいる場所を教えよう` }] },
     { type: 'visit', person: 'shushuka', bg: 'street' },
@@ -129,7 +132,7 @@ window.GAME = {
 
 最後の問いです。
 これに答えてくださったら、ウォルター・グラントの、大切な秘密をお話しします。` }] },
-    { type: 'puzzle', no: 5, bg: 'building' },
+    { type: 'puzzle', no: 6, bg: 'building', why: '謎を解いてウォルターの秘密を知ろう' },
     { type: 'story', name: 'ウォルターの秘密', bg: 'night', button: '次へ', parts: [
       { text: `アイマスク。
 目をおおい、光をさえぎるもの。

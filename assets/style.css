@@ -84,6 +84,10 @@ form label[for] { display: block; font-size: 14px; }
 .row .main { width: auto; white-space: nowrap; }
 .result:not(:empty) { margin: 10px 0; font-weight: 700; color: var(--brick); }
 .figure { display: block; width: 100%; margin-top: 14px; }
+.why { color: #fff; font-size: clamp(16px, 5.1vw, 24px); text-align: center; text-shadow: 0 1px 12px #000, 0 0 3px #000a; }
+.case { display: grid; gap: 18px; }
+.case + .case { margin-top: 22px; }
+.row input:disabled { background: #e9e2d3; }
 .nazo { display: block; width: 100%; height: auto; border-radius: 4px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .choices { display: grid; gap: 8px; margin: 0 0 12px; padding: 0; border: 0; }

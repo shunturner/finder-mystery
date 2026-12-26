@@ -117,32 +117,42 @@
         <p class="note">答えと写真は、このスマホの中にだけ残ります。<br>最後まで同じブラウザで開いてください。</p></section>`;
     },
     story(s) { app.innerHTML = `${heading(s.title)}${parts(s.parts)}<button class="main" id="go">${esc(s.button)}</button>`; },
-    puzzle({ no, parts: intro = [] }) {
-      const p = G.puzzles[no];
-      app.innerHTML = `<h1 class="sr">case ${no}</h1>${parts(intro)}<img class="nazo" src="images/case${no}.jpg" width="1080" height="1080" alt="${esc(p.alt)}">
-        <section class="card"><form id="form"><label for="answer">答え</label><div class="row"><input id="answer" autocomplete="off" autocapitalize="off" enterkeyhint="done"><button class="main">判定</button></div></form>
-          <p id="result" class="result" role="status"></p></section>
-        <div id="hint"></div>`;
-      $('form').onsubmit = (e) => {
-        e.preventDefault();
-        const v = norm($('answer').value);
-        if (v && p.answers.some((a) => norm(a) === v)) next();
-        else $('result').textContent = v ? '違うようだ。もう一度、考えてみよう。' : '答えを入力してください。';
-      };
-      const showHint = (asking) => {
-        const box = $('hint');
-        if (hintUsed === no) box.innerHTML = `<img class="nazo" src="images/case${no}-hint.jpg" width="1080" height="1080" alt="ヒント">`;
-        else if (hintUsed) box.innerHTML = `<p class="used">ヒントは case ${hintUsed} で使いました</p>`;
+    puzzle(s) {
+      const nos = [].concat(s.no), solved = new Set();
+      app.innerHTML = `<h1 class="why">${esc(s.why || G.why)}</h1>${parts(s.parts || [])}${nos.map((no) => `<section class="case" data-no="${no}">
+        <img class="nazo" src="images/case${no}.jpg?v=2" width="1080" height="1080" alt="case ${no}　${esc(G.puzzles[no].alt)}">
+        <div class="card"><form><label for="answer${no}">case ${no} の答え</label><div class="row"><input id="answer${no}" autocomplete="off" autocapitalize="off" enterkeyhint="done"><button class="main">判定</button></div></form>
+          <p class="result" role="status"></p></div>
+        <div class="hint"></div></section>`).join('')}`;
+      const boxes = [...app.querySelectorAll('.case')];
+      const showHint = (box, asking) => {
+        const no = +box.dataset.no, h = box.querySelector('.hint');
+        if (hintUsed === no) h.innerHTML = `<img class="nazo" src="images/case${no}-hint.jpg?v=2" width="1080" height="1080" alt="ヒント">`;
+        else if (solved.has(no)) h.innerHTML = '';
+        else if (hintUsed) h.innerHTML = `<p class="used">ヒントは case ${hintUsed} で使いました</p>`;
         else if (asking) {
-          box.innerHTML = '<section class="card"><p>ヒントを見られるのは、最後の問いまでを通して1回だけです。ここで使いますか？</p><div class="two"><button type="button" class="sub" id="no">やめておく</button><button type="button" class="main" id="yes">ここで使う</button></div></section>';
-          $('yes').onclick = () => { useHint(no); showHint(); };
-          $('no').onclick = () => showHint();
+          h.innerHTML = '<section class="card"><p>ヒントを見られるのは、最後の問いまでを通して1回だけです。ここで使いますか？</p><div class="two"><button type="button" class="sub">やめておく</button><button type="button" class="main">ここで使う</button></div></section>';
+          h.querySelector('.main').onclick = () => { useHint(no); boxes.forEach((b) => showHint(b)); };
+          h.querySelector('.sub').onclick = () => showHint(box);
         } else {
-          box.innerHTML = '<button type="button" class="sub" id="ask">ヒントを見る（1回だけ）</button>';
-          $('ask').onclick = () => showHint(true);
+          h.innerHTML = '<button type="button" class="sub">ヒントを見る（1回だけ）</button>';
+          h.querySelector('.sub').onclick = () => showHint(box, true);
         }
       };
-      showHint();
+      boxes.forEach((box) => {
+        const no = +box.dataset.no, input = box.querySelector('input'), result = box.querySelector('.result');
+        showHint(box);
+        box.querySelector('form').onsubmit = (e) => {
+          e.preventDefault();
+          const v = norm(input.value);
+          if (!v || !G.puzzles[no].answers.some((a) => norm(a) === v)) { result.textContent = v ? '違うようだ。もう一度、考えてみよう。' : '答えを入力してください。'; return; }
+          solved.add(no);
+          if (solved.size === nos.length) { next(); return; }
+          input.disabled = true; box.querySelector('form .main').hidden = true;
+          result.textContent = '正解！　もうひとつの謎も解こう。';
+          showHint(box);
+        };
+      });
     },
     photo(s) {
       app.innerHTML = `${s.meet ? meet(person(s.person)) : ''}${parts(s.parts)}${uploader(s.button)}`;
@@ -150,7 +160,7 @@
     },
     visit(s) {
       const p = person(s.person);
-      app.innerHTML = `${meet(p)}${say(p.name, p.talk)}<p class="tell">この場所に立ち、同じ景色を写真に撮ってきてほしい。</p>${uploader('次へ')}`;
+      app.innerHTML = `${s.noMeet ? '' : meet(p)}${say(p.name, p.talk)}<p class="tell">この場所に立ち、同じ景色を写真に撮ってきてほしい。</p>${uploader('次へ')}`;
       bindUpload(p.id);
     },
     after(s) {
