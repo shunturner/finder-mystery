@@ -95,19 +95,18 @@ form label[for] { display: block; font-size: 14px; }
 .shot img { display: block; width: 100%; }
 .compare .shot img { aspect-ratio: 3 / 2; object-fit: cover; }
 .compare { display: grid; }
-/* 壁の左端（窓の柱）をよけて、写真を横に2枚ずつ飾る */
-.show { padding-top: calc(40vh - 82px); padding-top: calc(40lvh - 82px); margin-left: clamp(0px, calc(100vw - 39.4vh - 8px), 100px); }
+/* 写真を横に2枚ずつ、画面の真ん中に飾る。枠は木 */
+.show { padding-top: calc(40vh - 82px); padding-top: calc(40lvh - 82px); }
 .pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 14px; align-items: end; }
 .pairs figure:last-child:nth-child(odd) { grid-column: 1 / -1; max-width: 72%; }
 .show figure { width: fit-content; margin: 0 auto; text-align: center; }
-.show .shot { padding: 8px; background: #fdfbf6; border: 5px solid #2b1a12; box-shadow: 0 8px 14px #3a1e0a80; }
+.show .shot { padding: 8px; background: linear-gradient(#fdfbf6, #fdfbf6) padding-box, #5f381d border-box; border: 12px solid #7a4826; border-image: url(../images/wood-frame.png) 48 stretch; box-shadow: 0 8px 14px #3a1e0a80; }
 .show .shot img { width: auto; max-width: 100%; max-height: 40vh; }
 .show figcaption, .plate { background: #fffaf0; color: #3a2614; font-family: var(--mincho); box-shadow: 0 2px 5px #3a1e0a59; }
-.show figcaption { width: fit-content; margin: 10px auto 0; padding: 2px 4px; font-size: 11px; line-height: 1.5; white-space: nowrap; }
-@media (max-height: 740px) { .pairs figcaption { font-size: 9.5px; } }
+.show figcaption { width: fit-content; margin: 10px auto 0; padding: 2px 4px; font-size: 12px; line-height: 1.5; white-space: nowrap; }
 /* 最後の一枚は、1枚だけ大きく */
 .last { margin-top: 56px; }
-.last .shot { padding: 16px; border-width: 8px; }
+.last .shot { padding: 16px; border-width: 18px; }
 .last .shot img { max-height: none; }
 .show .last figcaption { margin-top: 14px; padding: 6px 14px; font-size: 15px; line-height: 1.6; }
 .plate { margin-top: 32px; padding: 18px 16px; font-size: 15px; line-height: 2; }

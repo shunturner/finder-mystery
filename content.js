@@ -114,9 +114,9 @@ window.GAME = {
     { type: 'visit', person: 'kisha', bg: 'street' },
     { type: 'after', person: 'kisha', bg: 'street' },
 
-    { type: 'photo', name: '街の写真を撮るミッション', key: 'city', person: 'shushuka', bg: 'street', button: '写真を見せる', parts: [{ name: '写真の収集家', say: `私の話を聞きたいのかね。
-それなら、街のカッコ良い写真を一枚撮ってきてくれ。
-いい写真を見せてもらえたら、続きを話そう` }] },
+    { type: 'photo', name: '心が動いた写真を撮るミッション', key: 'city', person: 'shushuka', bg: 'street', button: '写真を見せる', parts: [{ name: '写真の収集家', say: `私の話を聞きたいのかね。
+それなら、街を歩いて、心が動いたものを一枚撮ってきてくれ。
+その写真を見せてもらえたら、続きを話そう` }] },
     { type: 'puzzle', no: 4, person: 'shushuka', bg: 'street', parts: [{ name: '写真の収集家', say: `これはいい。気に入ったよ。
 では、もうひとつ。
 この問いに答えられたら、私のいる場所を教えよう` }] },
@@ -189,6 +189,6 @@ window.GAME = {
 うまく撮れたかどうかは関係ない。
 今日、何に心が動いたか。
 大事な今を思い出せるなら、それがいい写真なのかもしれない。`,
-      last: { src: 'images/last-photo.jpg', caption: 'ウォルター・グラント\n最後の一枚' }, walk: 'とびっきり楽しそうな一枚', city: '街のカッコ良い一枚', team: '写真を愛する人たち' },
+      last: { src: 'images/last-photo.jpg', caption: 'ウォルター・グラント\n最後の一枚' }, walk: 'とびっきり楽しそうな一枚', city: '心が動いた一枚', team: '写真を愛する人たち' },
   ],
 };
