@@ -138,7 +138,7 @@
       const many = s.count > 1;
       app.innerHTML = `${heading(s.title)}<p class="tell">${text(s.text)}</p>
         ${G.people.map((p) => `<section class="compare">${shot(p.id, `${p.place}で撮った写真`)}${say(p.name, p.talk)}${s.showAfter ? say(p.name, p.after) : ''}</section>`).join('')}
-        <section class="card"><form id="form"><fieldset class="choices"><legend>${many ? `${s.count}人選ぶ` : '1人選ぶ'}</legend>${G.people.map((p) => `<label><input type="${many ? 'checkbox' : 'radio'}" name="who" value="${esc(p.id)}"><span>${esc(p.name)}</span></label>`).join('')}</fieldset>
+        <section class="card"><form id="form"><fieldset class="choices"><legend>${esc(s.ask || `${s.count}人選ぶ`)}</legend>${G.people.map((p) => `<label><input type="${many ? 'checkbox' : 'radio'}" name="who" value="${esc(p.id)}"><span>${esc(p.name)}</span></label>`).join('')}</fieldset>
           <p id="result" class="result" role="status"></p><button class="main">${esc(s.button)}</button></form></section>`;
       $('form').onsubmit = (e) => {
         e.preventDefault();

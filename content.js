@@ -135,13 +135,13 @@ window.GAME = {
       { text: `そのことを知る人は、ごくわずかです。
 彼が話した景色は、実際の景色と違っていることがありました。` }] },
 
-    { type: 'pick', name: '正しく話した2人', bg: 'building', title: '正しい景色を話したのは誰か', count: 2, answers: ['deshi', 'nakama'], button: 'この2人を選ぶ',
-      text: `ウォルターから聞いたとおりに話した人は、実際と違う景色を話している。
-では、正しい景色を話したのは誰か。2人選んでほしい。`,
-      wrong: '話と写真が合わない人がいるようだ。もう一度、見比べてみよう。' },
-    { type: 'story', name: '写真仲間の説明', bg: 'building', button: '次へ', parts: [{ name: '昔の写真仲間', say: `あいつの話は、実際の景色と違っていた。
-何度も一緒に撮った通りだからね。
-つい、覚えているとおりに話してしまったんだ` }] },
+    { type: 'pick', name: '怪しい2人', bg: 'building', title: '誰が写真を盗んだのか', ask: '怪しいのは誰だ？', count: 2, answers: ['deshi', 'nakama'], button: 'この2人が怪しい',
+      text: `写真と証言を振り返り、考えよう。
+怪しい人物が2人、浮かんでくるはずだ。`,
+      wrong: 'もう一度、写真と証言を振り返ってみよう。' },
+    { type: 'story', name: '写真仲間の説明', bg: 'building', button: '次へ', parts: [{ name: '昔の写真仲間', say: `待ってくれ、あいつの目が見えないなんて知らなかった。
+何度も撮った通りだからね。
+つい、覚えている通りに話してしまったんだ` }] },
     { type: 'pick', name: '犯人を特定', bg: 'building', title: '写真を持っているのは誰か', count: 1, answers: ['deshi'], showAfter: true, button: 'この人が犯人だ',
       text: `残るのは、1人。
 最後の一枚をまだ見ていないと言いながら、正しい景色を話した人がいる。
