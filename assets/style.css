@@ -30,7 +30,7 @@ h1, h2, p, ul, blockquote, figure { margin: 0; }
 h1, h2 { font-family: var(--mincho); line-height: 1.45; }
 h2 { font-size: 21px; margin-bottom: 8px; }
 ul { padding-left: 1.2em; }
-.title { font-size: 30px; color: #fff; text-shadow: 0 1px 14px #000c; }
+.title { font-size: clamp(24px, 8vw, 30px); color: #fff; text-shadow: 0 1px 14px #000c; }
 .cover { min-height: calc(100vh - 88px); min-height: calc(100svh - 88px); display: flex; flex-direction: column; justify-content: flex-end; text-align: center; color: #fff; text-shadow: 0 1px 14px #000c; }
 .cover h1 { margin: 0 0 28px; }
 .cover h1 img { display: block; width: 100%; filter: drop-shadow(0 1px 8px #000a); }

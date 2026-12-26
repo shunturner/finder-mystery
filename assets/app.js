@@ -70,11 +70,11 @@
     if (p.say) return say(p.name, p.say);
     if (p.big) return `<p class="big">${text(p.big)}</p>`;
     if (p.image) return `<div class="frame"><img src="${esc(p.image)}" alt="${esc(p.alt)}"></div>`;
-    if (p.suspects) return `<section class="card suspects"><h2>${esc(p.suspects)}</h2><ul>${G.people.map((x) => `<li>${face(x.id)}${esc(x.name)}</li>`).join('')}</ul></section>`;
+    if (p.suspects) return `<section class="card suspects"><h2>${esc(p.suspects)}</h2><ul>${[...G.people, ...G.others].map((x) => `<li>${face(x.id)}${esc(x.name)}</li>`).join('')}</ul></section>`;
     return `<p class="tell">${text(p.text)}</p>`;
   };
   const parts = (list) => list.map(part).join('');
-  const heading = (t) => (t ? `<h1 class="title">${esc(t)}</h1>` : '');
+  const heading = (t) => (t ? `<h1 class="title">${text(t)}</h1>` : '');
   // 話を聞く相手と、向かう場所
   const meet = (p) => `<section class="meet">${face(p.id)}<dl><dt>話を聞く相手</dt><dd>${esc(p.name)}</dd><dt>向かう場所</dt><dd>${esc(p.place)}</dd></dl>
     <a class="sub" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.map)}">地図で開く</a></section>`;
