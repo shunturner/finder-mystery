@@ -64,9 +64,11 @@ window.GAME = {
   // 容疑者リストに載せるだけの人（話を聞く画面や、犯人を選ぶ画面には出ない）。id は images/ のシルエットの名前
   others: [
     { id: 'keibiin', name: '会場の警備員' },
-    { id: 'shokunin', name: '額縁職人' },
+    { id: 'fan', name: 'ウォルターのファン' },
     { id: 'hyoronka', name: '美術評論家' },
   ],
+  // 容疑者リストに並べる順番
+  listOrder: ['hyoronka', 'shushuka', 'deshi', 'keibiin', 'kisha', 'fan', 'shujin', 'nakama'],
 
   // 進む順番。上から1画面ずつ
   //   story … 読む画面   puzzle … 謎（no に2つ並べると同時に出る。why で解く理由を変えられる）   photo … 写真を載せる画面   visit … 話を聞いて、その場所で撮る画面

@@ -70,7 +70,7 @@
     if (p.say) return say(p.name, p.say);
     if (p.big) return `<p class="big">${text(p.big)}</p>`;
     if (p.image) return `<div class="frame"><img src="${esc(p.image)}" alt="${esc(p.alt)}"></div>`;
-    if (p.suspects) return `<section class="card suspects"><h2>${esc(p.suspects)}</h2><ul>${[...G.people, ...G.others].map((x) => `<li>${face(x.id)}${esc(x.name)}</li>`).join('')}</ul></section>`;
+    if (p.suspects) return `<section class="card suspects"><h2>${esc(p.suspects)}</h2><ul>${G.listOrder.map((id) => [...G.people, ...G.others].find((x) => x.id === id)).map((x) => `<li>${face(x.id)}${esc(x.name)}</li>`).join('')}</ul></section>`;
     return `<p class="tell">${text(p.text)}</p>`;
   };
   const parts = (list) => list.map(part).join('');
