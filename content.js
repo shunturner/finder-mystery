@@ -184,6 +184,6 @@ window.GAME = {
 うまく撮れたかどうかは、気にしなくていい。
 今日、何に心が動いたか。
 それを思い出せるなら、どれも、いい写真だ。`,
-      last: { src: 'images/last-photo.jpg', caption: 'ウォルター・グラント　最後の一枚' }, walk: '心が動いた一枚', team: '写真を探した仲間' },
+      last: { src: 'images/last-photo.jpg', caption: 'ウォルター・グラント　最後の一枚' }, walk: '心が動いた一枚', team: '写真を愛する人たち' },
   ],
 };
