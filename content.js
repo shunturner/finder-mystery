@@ -140,8 +140,11 @@ window.GAME = {
 この問いに答えられたら、写真の話をしよう` }] },
     { type: 'visit', person: 'shushuka', bg: 'street', noMeet: true },
     { type: 'after', person: 'shushuka', bg: 'street' },
+    { type: 'story', name: '整理', bg: 'street', button: '次へ', parts: [{ text: `ふぅようやく5人の容疑者に話を聞くことができた、一度整理しようか
 
-    { type: 'story', name: '最後の問いの手紙', bg: 'building', title: 'もう一通、手紙が届いた', button: '最後の問いに答える', parts: [{ letter: `みなさまへ
+準備ができたら全員で次へ` }] },
+
+    { type: 'story', name: '最後の問いの手紙', bg: 'building', title: '証言を整理していると一通の手紙が落ちているのに気づいた', button: '最後の問いに答える', parts: [{ letter: `みなさまへ
 
 5人の話を聞き、すべての場所を訪ねてくださって、ありがとうございます。
 
