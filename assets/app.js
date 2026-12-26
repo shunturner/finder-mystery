@@ -170,11 +170,11 @@
     },
     show(s) {
       const hang = (img, caption) => (img ? `<figure>${img}<figcaption>${esc(caption)}</figcaption></figure>` : '');
-      app.innerHTML = `<section class="show"><h1>写真展</h1><p>${G.titleLines.map(esc).join('')}</p>
-        ${hang(`<button type="button" class="shot"><img src="${esc(s.last.src)}" alt="${esc(s.last.caption)}"></button>`, s.last.caption)}
-        <p class="tell">${text(s.text)}</p>
-        <div class="pairs">${G.people.map((p) => hang(shot(p.id, `${p.place}で撮った写真`), p.place)).join('')}${hang(shot('walk', s.walk), s.walk)}</div>
-        ${hang(shot('team', s.team), s.team)}</section>`;
+      app.innerHTML = `<section class="show"><h1><img src="images/title.png" alt="写真展　${esc(s.title)}"></h1>
+        <div class="pairs">${hang(`<button type="button" class="shot"><img src="${esc(s.last.src)}" alt="${esc(s.last.caption)}"></button>`, s.last.caption)}
+        ${G.people.map((p) => hang(shot(p.id, `${p.place}で撮った写真`), p.place)).join('')}
+        ${hang(shot('walk', s.walk), s.walk)}${hang(shot('team', s.team), s.team)}</div>
+        <p class="plate">${text(s.text)}</p></section>`;
     },
   };
 
