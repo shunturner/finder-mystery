@@ -1,0 +1,195 @@
+// 参加者の画面。進み具合と写真は、このスマホのブラウザの中だけに保存する
+(() => {
+  const G = window.GAME;
+  const $ = (id) => document.getElementById(id);
+  const app = $('app');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const text = (s) => esc(s).replace(/\n/g, '<br>');
+  const params = new URLSearchParams(location.search);
+  const PREVIEW = params.has('preview'); // 制作用。何も保存しない
+
+  const STEPS = G.steps;
+  const person = (id) => G.people.find((p) => p.id === id);
+
+  // ---------- 保存 ----------
+  const notice = (m) => { $('notice').textContent = m || ''; $('notice').hidden = !m; };
+  const saveStep = () => { if (!PREVIEW) try { localStorage.setItem('finder5w_step', step); } catch (e) { /* 保存できなくても続ける */ } };
+  let step = 0;
+  const photos = {}; // 'team'・'walk'・容疑者の id → 画像のURL
+  const openDb = () => new Promise((ok, ng) => {
+    const q = indexedDB.open('finder5w', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('photos');
+    q.onsuccess = () => ok(q.result); q.onerror = () => ng(q.error);
+  });
+  const savePhoto = async (key, blob) => {
+    const db = await openDb();
+    await new Promise((ok, ng) => { const t = db.transaction('photos', 'readwrite'); t.objectStore('photos').put(blob, key); t.oncomplete = ok; t.onerror = t.onabort = () => ng(t.error); });
+    db.close();
+  };
+  const loadPhotos = async () => {
+    const db = await openDb();
+    await new Promise((ok, ng) => {
+      const q = db.transaction('photos').objectStore('photos').openCursor();
+      q.onsuccess = () => { const c = q.result; if (c) { photos[c.key] = URL.createObjectURL(c.value); c.continue(); } else ok(); };
+      q.onerror = () => ng(q.error);
+    });
+    db.close();
+  };
+
+  // 長い辺を1600pxに縮める
+  const shrink = (file) => new Promise((ok, ng) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const r = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * r); c.height = Math.round(img.naturalHeight * r);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob((b) => (b ? ok(b) : ng(new Error('image'))), 'image/jpeg', 0.85);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ng(new Error('image')); };
+    img.src = url;
+  });
+
+  // ---------- 部品 ----------
+  const go = (n) => { step = n; saveStep(); render(); };
+  const next = () => go(Math.min(step + 1, STEPS.length - 1));
+  // 表記のゆれをそろえる
+  const norm = (s) => String(s).normalize('NFKC').toLowerCase()
+    .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[\s、。,.・!?「」]/g, '');
+  const say = (name, body) => `<blockquote><b>${esc(name)}</b><p>${text(`「${body}」`)}</p></blockquote>`;
+  const part = (p) => {
+    if (p.letter) return `<article class="letter"><p>${text(p.letter)}</p>${p.from ? `<p class="from">${esc(p.from)}</p>` : ''}</article>`;
+    if (p.say) return say(p.name, p.say);
+    if (p.big) return `<p class="big">${text(p.big)}</p>`;
+    if (p.image) return `<div class="frame"><img src="${esc(p.image)}" alt="${esc(p.alt)}"></div>`;
+    return `<p class="tell">${text(p.text)}</p>`;
+  };
+  const parts = (list) => list.map(part).join('');
+  const heading = (t) => (t ? `<h1 class="title">${esc(t)}</h1>` : '');
+  // 話を聞く相手と、向かう場所
+  const meet = (p) => `<section class="meet"><dl><dt>話を聞く相手</dt><dd>${esc(p.name)}</dd><dt>向かう場所</dt><dd>${esc(p.place)}</dd></dl>
+    <a class="sub" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.map)}">地図で開く</a></section>`;
+  const uploader = (button) => `<section class="card"><div id="pre"></div>
+      <label class="sub file"><span id="pick"></span><input id="file" type="file" accept="image/*"></label>
+      <p id="result" class="result" role="status"></p></section>
+    <button class="main" id="go" data-label="${esc(button)}"></button>`;
+  // 写真を載せるまで次へ進めない
+  const bindUpload = (key) => {
+    const show = () => {
+      const has = !!photos[key];
+      $('pre').innerHTML = has ? `<img class="figure" src="${esc(photos[key])}" alt="載せた写真">` : '';
+      $('pick').textContent = has ? '別の写真に変える' : '写真を載せる';
+      $('go').disabled = !has;
+      $('go').textContent = has ? $('go').dataset.label : '写真を載せると進めます';
+    };
+    const at = step;
+    $('file').onchange = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const result = $('result');
+      result.textContent = '写真を読み込んでいます…';
+      let blob;
+      try { blob = await shrink(f); } catch (err) { result.textContent = 'この写真は読み込めませんでした。別の写真を選んでください。'; return; }
+      photos[key] = URL.createObjectURL(blob);
+      if (!PREVIEW) try { await savePhoto(key, blob); } catch (err) { notice('写真を保存できませんでした。この画面を閉じると写真が消えるので、開いたままにしてください。'); }
+      windows();
+      if (step === at) { $('result').textContent = ''; show(); }
+    };
+    show();
+  };
+  const shot = (key, alt) => (photos[key] ? `<button type="button" class="shot"><img src="${esc(photos[key])}" alt="${esc(alt)}"></button>` : '');
+  const opened = {};
+
+  const views = {
+    cover() {
+      app.innerHTML = `<section class="cover"><p>謎解きミート</p><h1>${G.titleLines.map(esc).join('<br>')}</h1><button class="main" id="go">はじめる</button>
+        <p class="note">答えと写真は、このスマホの中にだけ残ります。<br>最後まで同じブラウザで開いてください。</p></section>`;
+    },
+    story(s) { app.innerHTML = `${heading(s.title)}${parts(s.parts)}<button class="main" id="go">${esc(s.button)}</button>`; },
+    puzzle({ no }) {
+      const p = G.puzzles[no];
+      app.innerHTML = `<h1 class="sr">case ${no}</h1><img class="nazo" src="images/case${no}.jpg" width="1080" height="1080" alt="${esc(p.alt)}">
+        <section class="card"><form id="form"><label for="answer">答え</label><div class="row"><input id="answer" autocomplete="off" autocapitalize="off" enterkeyhint="done"><button class="main">判定</button></div></form>
+          <p id="result" class="result" role="status"></p></section>
+        <button type="button" class="sub" id="hint">ヒントを見る</button><img class="nazo" id="hintimg" src="images/case${no}-hint.jpg" width="1080" height="1080" alt="ヒント" hidden>`;
+      $('form').onsubmit = (e) => {
+        e.preventDefault();
+        const v = norm($('answer').value);
+        if (v && p.answers.some((a) => norm(a) === v)) next();
+        else $('result').textContent = v ? '違うようだ。もう一度、考えてみよう。' : '答えを入力してください。';
+      };
+      const openHint = () => { opened[no] = true; $('hint').hidden = true; $('hintimg').hidden = false; };
+      $('hint').onclick = openHint; if (opened[no]) openHint();
+    },
+    photo(s) {
+      app.innerHTML = `${s.meet ? meet(person(s.person)) : ''}${parts(s.parts)}${uploader(s.button)}`;
+      bindUpload(s.key);
+    },
+    visit(s) {
+      const p = person(s.person);
+      app.innerHTML = `${meet(p)}${say(p.name, p.talk)}<p class="tell">この場所に立ち、同じ景色を写真に撮ってきてほしい。</p>${uploader('次へ')}`;
+      bindUpload(p.id);
+    },
+    after(s) {
+      const p = person(s.person);
+      app.innerHTML = `${shot(p.id, `${p.place}で撮った写真`)}${p.before ? `<p class="tell">${text(p.before)}</p>` : ''}${say(p.name, p.after)}<button class="main" id="go">次へ</button>`;
+    },
+    pick(s) {
+      const many = s.count > 1;
+      app.innerHTML = `${heading(s.title)}<p class="tell">${text(s.text)}</p>
+        ${G.people.map((p) => `<section class="compare">${shot(p.id, `${p.place}で撮った写真`)}${say(p.name, p.talk)}${s.showAfter ? say(p.name, p.after) : ''}</section>`).join('')}
+        <section class="card"><form id="form"><fieldset class="choices"><legend>${many ? `${s.count}人選ぶ` : '1人選ぶ'}</legend>${G.people.map((p) => `<label><input type="${many ? 'checkbox' : 'radio'}" name="who" value="${esc(p.id)}"><span>${esc(p.name)}</span></label>`).join('')}</fieldset>
+          <p id="result" class="result" role="status"></p><button class="main">${esc(s.button)}</button></form></section>`;
+      $('form').onsubmit = (e) => {
+        e.preventDefault();
+        const v = new FormData(e.target).getAll('who');
+        if (v.length !== s.count) $('result').textContent = `${s.count}人選んでください。`;
+        else if (v.every((id) => s.answers.includes(id))) next();
+        else $('result').textContent = s.wrong;
+      };
+    },
+    show(s) {
+      const hang = (img, caption) => (img ? `<figure>${img}<figcaption>${esc(caption)}</figcaption></figure>` : '');
+      app.innerHTML = `<section class="show"><h1>写真展</h1><p>${G.titleLines.map(esc).join('')}</p>
+        ${hang(`<button type="button" class="shot"><img src="${esc(s.last.src)}" alt="${esc(s.last.caption)}"></button>`, s.last.caption)}
+        <p class="tell">${text(s.text)}</p>
+        ${G.people.map((p) => hang(shot(p.id, `${p.place}で撮った写真`), p.place)).join('')}
+        ${hang(shot('walk', s.walk), s.walk)}${hang(shot('team', s.team), s.team)}</section>`;
+    },
+  };
+
+  // 駅舎の窓。5つの場所の写真を載せると明かりがつく
+  const windows = () => {
+    const cur = STEPS[step];
+    $('windows').innerHTML = G.people.map((p, i) => `<i class="${photos[p.id] ? 'lit' : ''} ${cur.person === p.id ? 'now' : ''}">${i + 1}</i>`).join('');
+  };
+  const render = () => {
+    const cur = STEPS[step];
+    document.body.dataset.bg = cur.bg;
+    $('bar').hidden = cur.type === 'cover';
+    $('back').hidden = step < 2;
+    windows();
+    views[cur.type](cur);
+    if ($('go')) $('go').onclick = next;
+    scrollTo(0, 0);
+  };
+  $('back').onclick = () => go(step - 1);
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.shot');
+    if (b) { $('zoom').querySelector('img').src = b.querySelector('img').src; $('zoom').showModal(); }
+    else if (e.target.closest('#zoom')) $('zoom').close();
+  });
+
+  (async () => {
+    if (PREVIEW) {
+      step = Math.min(+params.get('preview') || 0, STEPS.length - 1);
+      const sample = ['station', 'street', 'building'];
+      STEPS.slice(0, step + 1).forEach((x, i) => { const key = x.type === 'photo' ? x.key : x.type === 'visit' && x.person; if (key) photos[key] = `images/bg-${sample[i % 3]}.jpg`; });
+    } else {
+      try { step = Math.min(Math.max(+localStorage.getItem('finder5w_step') || 0, 0), STEPS.length - 1); } catch (e) { /* 最初から */ }
+      try { await loadPhotos(); } catch (e) { notice('このブラウザでは写真を残せません。プライベートモードを切って、開き直してください。'); }
+    }
+    render();
+  })();
+})();

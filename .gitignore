@@ -1,0 +1,8 @@
+.DS_Store
+# 公開しないもの
+shitami/
+preview.html
+README.md
+images/case6*
+images/case7*
+images/case8*
