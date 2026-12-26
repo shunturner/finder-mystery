@@ -6,7 +6,7 @@ body { margin: 0; min-height: 100vh; background: var(--night); color: var(--ink)
 /* 背景の写真（画面に固定） */
 #bg { position: fixed; inset: 0; z-index: -1; background: var(--night) center / cover; }
 #bg::after { content: ''; position: absolute; inset: 0; background: #0d232966; }
-[data-bg=station] #bg { background-image: url(../images/bg-station.jpg); background-position: 52% 100%; }
+[data-bg=station] #bg { background-image: url(../images/bg-cover.jpg); background-position: 46% 50%; }
 [data-bg=station] #bg::after { background: linear-gradient(transparent 38%, #0a1518a6 58%, #0a1518d9 78%); }
 [data-bg=street] #bg { background-image: url(../images/bg-street.jpg); background-position: 88% 50%; }
 [data-bg=building] #bg { background-image: url(../images/bg-building.jpg); }
@@ -36,7 +36,7 @@ ul { padding-left: 1.2em; }
 .cover { min-height: calc(100vh - 88px); min-height: calc(100svh - 88px); display: flex; flex-direction: column; justify-content: flex-end; text-align: center; color: #fff; text-shadow: 0 1px 14px #000c; }
 .cover h1 { margin: 0 0 28px; }
 .cover h1 img { display: block; width: 100%; filter: drop-shadow(0 1px 8px #000a); }
-.cover .note { margin-top: 16px; font-size: 14px; }
+.cover .note { margin-top: 16px; font-size: min(14px, 4.2vw); }
 .card, .letter, .meet, blockquote { background: var(--paper); padding: 22px 20px; border-radius: 4px; }
 .letter { font-family: var(--mincho); font-size: 17px; line-height: 2.1; padding: 40px 26px; color: #3a2614; border-radius: 2px;
   background: url(../images/paper.jpg) center / cover;
