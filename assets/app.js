@@ -5,19 +5,13 @@
   const app = $('app');
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const text = (s) => esc(s).replace(/\n/g, '<br>');
-  // 言葉の途中で改行しないように、切ってよい場所（assets/breaks.js）を入れて、1行ずつ並べる
-  const cuts = new Map((window.BREAKS || []).map((s) => [s.replace(/\|/g, ''), s]));
-  const lines = (s) => String(s ?? '').split('\n').map((l) => `<span class="ln${cuts.has(l) ? ' cut' : ''}">${l ? esc(cuts.get(l) || l).replace(/\|/g, '<wbr>').replace(/・/g, '・\u2060') : '<br>'}</span>`).join('');
-  // 最後の行が数文字だけになったら、前の行と長さをそろえる
-  const tidy = () => document.querySelectorAll('.ln').forEach((el) => {
-    el.style.textWrap = '';
-    const r = document.createRange(); r.selectNodeContents(el);
-    const rects = [...r.getClientRects()].filter((x) => x.width), last = Math.max(...rects.map((x) => x.top));
-    const end = rects.filter((x) => Math.abs(x.top - last) < 4), size = parseFloat(getComputedStyle(el).fontSize);
-    if (end.length < rects.length && Math.max(...end.map((x) => x.right)) - el.getBoundingClientRect().left < size * 4.6) el.style.textWrap = 'balance';
-  });
-  addEventListener('resize', tidy);
-  if (document.fonts) document.fonts.ready.then(tidy);
+  // 1行ずつ左端をそろえて並べる。どの行も右端まで書いてから折り返す
+  // 「一枚」「2人」などは切らない。最後の行が1文字だけになるときは、最後の2文字をまとめて次の行へ送る
+  const lines = (s) => String(s ?? '').split('\n').map((l) => {
+    const t = l.replace(/([一0-9])(?=[0-9通枚人回年月])/g, '$1\u2060');
+    const m = t.match(/^(.*?)((?:[^、。！？」\u2060](?:\u2060[^、。！？」\u2060])*){2}[、。！？」]*)$/);
+    return `<span class="ln">${!t ? '<br>' : m ? `${esc(m[1])}<span class="end">${esc(m[2]).replace(/」$/, '<span class="close">」</span>')}</span>` : esc(t)}</span>`;
+  }).join('');
   const params = new URLSearchParams(location.search);
   const PREVIEW = params.has('preview'); // 制作用。何も保存しない
 
@@ -81,7 +75,7 @@
   const part = (p) => {
     if (p.letter) return `<article class="letter"><p>${lines(p.letter)}</p>${p.from ? `<p class="from">${esc(p.from)}</p>` : ''}</article>`;
     if (p.say) return say(p.name, p.say);
-    if (p.big) return `<p class="big">${text(p.big)}</p>`;
+    if (p.big) return `<p class="big">${lines(p.big)}</p>`;
     if (p.image) return `<div class="frame"><img src="${esc(p.image)}" alt="${esc(p.alt)}"></div>`;
     if (p.suspects) return `<section class="card suspects"><h2>${esc(p.suspects)}</h2><ul>${G.listOrder.map((id) => [...G.people, ...G.others].find((x) => x.id === id)).map((x) => `<li>${face(x.id)}<span>${lines(x.name)}</span></li>`).join('')}</ul></section>`;
     return `<p class="tell">${lines(p.text)}</p>`;
@@ -127,7 +121,7 @@
   const views = {
     cover() {
       app.innerHTML = `<section class="cover"><h1><img src="images/title-cover.png" alt="${esc(G.title)}"></h1><button class="main" id="go">はじめる</button>
-        <p class="note">答えと写真は、このスマホの中にだけ残ります。<br>最後まで同じブラウザで開いてください。</p></section>`;
+        <p class="note">答えと写真は、このスマホの中にだけ残ります<br>最後まで同じブラウザで開いてください</p></section>`;
     },
     story(s) { app.innerHTML = `${heading(s.title)}${parts(s.parts)}<button class="main" id="go">${esc(s.button)}</button>`; },
     puzzle(s) {
@@ -217,7 +211,6 @@
     $('back').hidden = step < 2;
     windows();
     views[cur.type](cur);
-    tidy();
     if ($('go')) $('go').onclick = next;
     scrollTo(0, 0);
   };

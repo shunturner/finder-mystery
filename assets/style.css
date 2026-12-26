@@ -49,7 +49,8 @@ blockquote p { grid-column: 1 / -1; position: relative; padding-left: 10px; font
 /* 始まりのかぎかっこは左に出して、どの行も左端をそろえる */
 blockquote p i { position: absolute; right: calc(100% - 10px); font-style: normal; }
 .ln { display: block; }
-.cut { word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }
+.end { white-space: nowrap; }
+.close { margin-right: -1em; } /* 終わりのかぎかっこは、右端から少し出してよい */
 /* 地の文 */
 .tell { color: #fff; font-family: var(--mincho); font-size: 18px; line-height: 2.1; text-shadow: 0 1px 12px #000, 0 0 3px #000a; }
 .face { display: block; width: 76px; height: auto; }
@@ -65,9 +66,9 @@ blockquote .face { width: 64px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
 .meet dl { margin: 0 0 14px; }
 .meet dt { font-size: 14px; color: var(--soft); }
-.meet dd { margin: 0 0 8px; font-family: var(--mincho); font-size: 19px; font-weight: 700; line-height: 1.5; word-break: auto-phrase; }
+.meet dd { margin: 0 0 8px; font-family: var(--mincho); font-size: 19px; font-weight: 700; line-height: 1.5; }
 /* 秘密の1行 */
-.big { padding: 40px 0; color: #fff; font-family: var(--mincho); font-size: clamp(24px, 8vw, 44px); font-weight: 700; line-height: 1.7; word-break: auto-phrase; }
+.big { padding: 40px 0; color: #fff; font-family: var(--mincho); font-size: clamp(24px, 8vw, 44px); font-weight: 700; line-height: 1.7; }
 .frame { padding: 16px; background: #fdfbf6; border: 9px solid #2b1a12; box-shadow: 0 14px 26px #000a; }
 .frame img { display: block; width: 100%; }
 @media (prefers-reduced-motion: no-preference) {
