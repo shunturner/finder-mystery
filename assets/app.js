@@ -175,10 +175,11 @@
       app.innerHTML = `${p.before ? `<p class="tell">${lines(p.before)}</p>` : ''}${say(p.name, p.after + (p.next ? `\n${p.next}` : ''))}<button class="main" id="go">${esc(s.button || '次へ')}</button>`;
     },
     pick(s) {
-      const many = s.count > 1;
-      app.innerHTML = `${heading(s.title)}<p class="tell">${lines(s.text)}</p>
-        ${G.people.map((p) => `<section class="compare">${shot(p.id, `${p.place}で撮った写真`)}${say(p.name, p.talk)}${s.showAfter ? say(p.name, p.after) : ''}</section>`).join('')}
-        <section class="card"><form id="form"><fieldset class="choices"><legend>${esc(s.ask || `${s.count}人選ぶ`)}</legend>${G.people.map((p) => `<label><input type="${many ? 'checkbox' : 'radio'}" name="who" value="${esc(p.id)}">${face(p.id)}<span>${lines(p.name)}</span></label>`).join('')}</fieldset>
+      const many = s.count > 1, who = s.who ? s.who.map(person) : G.people;
+      // parts があるときは、その言葉の下で選ぶ。ないときは、5人の写真と証言を見返して選ぶ
+      app.innerHTML = `${heading(s.title)}${s.parts ? parts(s.parts) : ''}<p class="tell">${lines(s.text)}</p>
+        ${s.parts ? '' : G.people.map((p) => `<section class="compare">${shot(p.id, `${p.place}で撮った写真`)}${say(p.name, p.talk)}</section>`).join('')}
+        <section class="card"><form id="form"><fieldset class="choices"><legend${s.ask ? '' : ' class="sr"'}>${esc(s.ask || s.text)}</legend>${who.map((p) => `<label><input type="${many ? 'checkbox' : 'radio'}" name="who" value="${esc(p.id)}">${face(p.id)}<span>${lines(p.name)}</span></label>`).join('')}</fieldset>
           <p id="result" class="result" role="status"></p><button class="main">${esc(s.button)}</button></form></section>`;
       $('form').onsubmit = (e) => {
         e.preventDefault();
