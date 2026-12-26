@@ -61,7 +61,7 @@ window.GAME = {
   // 進む順番。上から1画面ずつ
   //   story … 読む画面   puzzle … 謎   photo … 写真を載せる画面   visit … 話を聞いて、その場所で撮る画面
   //   after … 写真を載せたあとの話   pick … 人を選ぶ画面   show … 写真展
-  //   文章の部品： { text } 地の文  { letter } 手紙  { say, name } 話し言葉  { big } 大きく出す1行  { image } 画像
+  //   文章の部品： { text } 地の文  { letter } 手紙  { say, name } 話し言葉  { big } 大きく出す1行  { image } 画像  { suspects } 容疑者5人の一覧
   steps: [
     { type: 'cover', name: '表紙', bg: 'station' },
     { type: 'story', name: 'ナレーション', bg: 'building', button: '次へ', parts: [{ text: `2026年12月。
@@ -74,8 +74,7 @@ window.GAME = {
 写真展の前日。
 その一枚が、盗まれた。
 
-容疑者は5人。
-全員が生前のウォルターから、展示候補の写真について話を聞いていたようだ。
+容疑者は5人。` }, { suspects: '容疑者リスト' }, { text: `全員が生前のウォルターから、展示候補の写真について話を聞いていたようだ。
 だが、どうも話が引っかかる。
 君たちの力を貸してほしい。
 5人の話を聞き、その場所に立ち、カメラを構えて確かめてくれ。
@@ -105,7 +104,7 @@ window.GAME = {
     { type: 'after', person: 'deshi', bg: 'building' },
 
     { type: 'photo', name: '写真を撮るミッション', key: 'walk', person: 'nakama', bg: 'street', button: '写真を見せる', meet: true, parts: [{ name: '昔の写真仲間', say: `話を聞きたい？　その前に、一枚撮ってきてくれないか。
-ここへ来るまでの道で、心が動いたものを撮るんだ。
+ここへ来るまでの道で、何人かで集まって、とびっきり楽しそうな写真を撮るんだ。
 若いころ、ウォルターとよくやった遊びでね。
 着いたら、見せ合うんだよ` }] },
     { type: 'visit', person: 'nakama', bg: 'street' },
@@ -115,7 +114,12 @@ window.GAME = {
     { type: 'visit', person: 'kisha', bg: 'street' },
     { type: 'after', person: 'kisha', bg: 'street' },
 
-    { type: 'puzzle', no: 4, person: 'shushuka', bg: 'street' },
+    { type: 'photo', name: '街の写真を撮るミッション', key: 'city', person: 'shushuka', bg: 'street', button: '写真を見せる', parts: [{ name: '写真の収集家', say: `私の話を聞きたいのかね。
+それなら、街のカッコ良い写真を一枚撮ってきてくれ。
+いい写真を見せてもらえたら、続きを話そう` }] },
+    { type: 'puzzle', no: 4, person: 'shushuka', bg: 'street', parts: [{ name: '写真の収集家', say: `これはいい。気に入ったよ。
+では、もうひとつ。
+この問いに答えられたら、私のいる場所を教えよう` }] },
     { type: 'visit', person: 'shushuka', bg: 'street' },
     { type: 'after', person: 'shushuka', bg: 'street' },
 
@@ -185,6 +189,6 @@ window.GAME = {
 うまく撮れたかどうかは関係ない。
 今日、何に心が動いたか。
 大事な今を思い出せるなら、それがいい写真なのかもしれない。`,
-      last: { src: 'images/last-photo.jpg', caption: 'ウォルター・グラント\n最後の一枚' }, walk: '心が動いた一枚', team: '写真を愛する人たち' },
+      last: { src: 'images/last-photo.jpg', caption: 'ウォルター・グラント\n最後の一枚' }, walk: 'とびっきり楽しそうな一枚', city: '街のカッコ良い一枚', team: '写真を愛する人たち' },
   ],
 };

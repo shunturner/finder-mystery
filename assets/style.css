@@ -52,6 +52,9 @@ blockquote .face { float: left; margin: 0 14px 6px 0; }
 .meet .face { width: 104px; }
 .meet .sub { grid-column: 1 / -1; }
 .choices .face { width: 46px; }
+.suspects ul { padding: 0; list-style: none; }
+.suspects li { display: flex; gap: 16px; align-items: center; padding: 8px 0; border-top: 1px solid #d9c8a8; font-family: var(--mincho); font-size: 17px; font-weight: 700; line-height: 1.5; }
+.suspects .face { width: 52px; }
 .used { padding: 12px 16px; background: #0d2329cc; color: #fff; text-align: center; border-radius: 4px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
 .meet dl { margin: 0 0 14px; }

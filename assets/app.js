@@ -15,7 +15,7 @@
   const notice = (m) => { $('notice').textContent = m || ''; $('notice').hidden = !m; };
   const saveStep = () => { if (!PREVIEW) try { localStorage.setItem('finder5w_step', step); } catch (e) { /* 保存できなくても続ける */ } };
   let step = 0;
-  const photos = {}; // 'team'・'walk'・容疑者の id → 画像のURL
+  const photos = {}; // 'team'・'walk'・'city'・容疑者の id → 画像のURL
   const openDb = () => new Promise((ok, ng) => {
     const q = indexedDB.open('finder5w', 1);
     q.onupgradeneeded = () => q.result.createObjectStore('photos');
@@ -68,6 +68,7 @@
     if (p.say) return say(p.name, p.say);
     if (p.big) return `<p class="big">${text(p.big)}</p>`;
     if (p.image) return `<div class="frame"><img src="${esc(p.image)}" alt="${esc(p.alt)}"></div>`;
+    if (p.suspects) return `<section class="card suspects"><h2>${esc(p.suspects)}</h2><ul>${G.people.map((x) => `<li>${face(x.id)}${esc(x.name)}</li>`).join('')}</ul></section>`;
     return `<p class="tell">${text(p.text)}</p>`;
   };
   const parts = (list) => list.map(part).join('');
@@ -114,9 +115,9 @@
         <p class="note">答えと写真は、このスマホの中にだけ残ります。<br>最後まで同じブラウザで開いてください。</p></section>`;
     },
     story(s) { app.innerHTML = `${heading(s.title)}${parts(s.parts)}<button class="main" id="go">${esc(s.button)}</button>`; },
-    puzzle({ no }) {
+    puzzle({ no, parts: intro = [] }) {
       const p = G.puzzles[no];
-      app.innerHTML = `<h1 class="sr">case ${no}</h1><img class="nazo" src="images/case${no}.jpg" width="1080" height="1080" alt="${esc(p.alt)}">
+      app.innerHTML = `<h1 class="sr">case ${no}</h1>${parts(intro)}<img class="nazo" src="images/case${no}.jpg" width="1080" height="1080" alt="${esc(p.alt)}">
         <section class="card"><form id="form"><label for="answer">答え</label><div class="row"><input id="answer" autocomplete="off" autocapitalize="off" enterkeyhint="done"><button class="main">判定</button></div></form>
           <p id="result" class="result" role="status"></p></section>
         <div id="hint"></div>`;
@@ -172,7 +173,7 @@
       const hang = (img, caption) => (img ? `<figure>${img}<figcaption>${text(caption)}</figcaption></figure>` : '');
       app.innerHTML = `<section class="show"><h1 class="sr">写真展　${esc(s.title)}</h1>
         <div class="pairs">${G.people.map((p) => hang(shot(p.id, `${p.place}で撮った写真`), p.place)).join('')}
-        ${hang(shot('walk', s.walk), s.walk)}${hang(shot('team', s.team), s.team)}</div>
+        ${hang(shot('walk', s.walk), s.walk)}${hang(shot('city', s.city), s.city)}${hang(shot('team', s.team), s.team)}</div>
         <div class="last">${hang(`<button type="button" class="shot"><img src="${esc(s.last.src)}" alt="${esc(s.last.caption)}"></button>`, s.last.caption)}</div>
         <p class="plate">${text(s.text)}</p></section>`;
     },
