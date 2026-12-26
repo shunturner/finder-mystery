@@ -110,7 +110,7 @@
 
   const views = {
     cover() {
-      app.innerHTML = `<section class="cover"><p>謎解きミート</p><h1>${G.titleLines.map(esc).join('<br>')}</h1><button class="main" id="go">はじめる</button>
+      app.innerHTML = `<section class="cover"><h1><img src="images/title-cover.png" alt="${esc(G.title)}"></h1><button class="main" id="go">はじめる</button>
         <p class="note">答えと写真は、このスマホの中にだけ残ります。<br>最後まで同じブラウザで開いてください。</p></section>`;
     },
     story(s) { app.innerHTML = `${heading(s.title)}${parts(s.parts)}<button class="main" id="go">${esc(s.button)}</button>`; },
@@ -170,10 +170,10 @@
     },
     show(s) {
       const hang = (img, caption) => (img ? `<figure>${img}<figcaption>${text(caption)}</figcaption></figure>` : '');
-      app.innerHTML = `<section class="show"><h1><img src="images/title.png" alt="写真展　${esc(s.title)}"></h1>
-        <div class="pairs">${hang(`<button type="button" class="shot"><img src="${esc(s.last.src)}" alt="${esc(s.last.caption)}"></button>`, s.last.caption)}
-        ${G.people.map((p) => hang(shot(p.id, `${p.place}で撮った写真`), p.place)).join('')}
+      app.innerHTML = `<section class="show"><h1 class="sr">写真展　${esc(s.title)}</h1>
+        <div class="pairs">${G.people.map((p) => hang(shot(p.id, `${p.place}で撮った写真`), p.place)).join('')}
         ${hang(shot('walk', s.walk), s.walk)}${hang(shot('team', s.team), s.team)}</div>
+        <div class="last">${hang(`<button type="button" class="shot"><img src="${esc(s.last.src)}" alt="${esc(s.last.caption)}"></button>`, s.last.caption)}</div>
         <p class="plate">${text(s.text)}</p></section>`;
     },
   };
