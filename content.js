@@ -144,8 +144,7 @@ window.GAME = {
 つい、覚えている通りに話してしまったんだ` }] },
     { type: 'pick', name: '犯人を特定', bg: 'building', title: '写真を持っているのは誰か', count: 1, answers: ['deshi'], showAfter: true, button: 'この人が犯人だ',
       text: `残るのは、1人。
-最後の一枚をまだ見ていないと言いながら、正しい景色を話した人がいる。
-写真を持っているのは、誰か。`,
+5人の言葉を、もう一度思い出してほしい。`,
       wrong: 'その人ではないようだ。5人の言葉を、もう一度読み返してみよう。' },
 
     { type: 'story', name: '弟子の告白', bg: 'night', button: '次へ', parts: [{ name: 'ウォルターの弟子', say: `あの写真を盗んだのは、私です。
