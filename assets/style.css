@@ -43,13 +43,17 @@ ul { padding-left: 1.2em; }
   box-shadow: inset 0 0 46px #7a4d1a8c, inset 0 0 8px #5a3510a6, 0 10px 24px #0009; }
 .letter .from { text-align: right; margin-top: 16px; }
 /* 証言は、駅舎の赤レンガと白い帯 */
-blockquote { background: var(--brick); color: #fff; border-block: 5px solid var(--paper); border-radius: 0; }
+blockquote { display: grid; grid-template-columns: auto 1fr; gap: 12px 14px; align-items: center; background: var(--brick); color: #fff; border-block: 5px solid var(--paper); border-radius: 0; }
 blockquote b { font-size: 14px; color: #ffe0b0; }
-blockquote p { font-family: var(--mincho); font-size: 18px; line-height: 2; }
+blockquote p { grid-column: 1 / -1; position: relative; padding-left: 10px; font-family: var(--mincho); font-size: 18px; line-height: 2; }
+/* 始まりのかぎかっこは左に出して、どの行も左端をそろえる */
+blockquote p i { position: absolute; right: calc(100% - 10px); font-style: normal; }
+.ln { display: block; }
+.cut { word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }
 /* 地の文 */
 .tell { color: #fff; font-family: var(--mincho); font-size: 18px; line-height: 2.1; text-shadow: 0 1px 12px #000, 0 0 3px #000a; }
 .face { display: block; width: 76px; height: auto; }
-blockquote .face { float: left; margin: 0 14px 6px 0; }
+blockquote .face { width: 64px; }
 .meet { display: grid; grid-template-columns: 92px 1fr; gap: 0 14px; align-items: center; }
 .meet .face { width: 92px; }
 .meet .sub { grid-column: 1 / -1; }

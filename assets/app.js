@@ -5,6 +5,19 @@
   const app = $('app');
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const text = (s) => esc(s).replace(/\n/g, '<br>');
+  // 言葉の途中で改行しないように、切ってよい場所（assets/breaks.js）を入れて、1行ずつ並べる
+  const cuts = new Map((window.BREAKS || []).map((s) => [s.replace(/\|/g, ''), s]));
+  const lines = (s) => String(s ?? '').split('\n').map((l) => `<span class="ln${cuts.has(l) ? ' cut' : ''}">${l ? esc(cuts.get(l) || l).replace(/\|/g, '<wbr>').replace(/・/g, '・\u2060') : '<br>'}</span>`).join('');
+  // 最後の行が数文字だけになったら、前の行と長さをそろえる
+  const tidy = () => document.querySelectorAll('.ln').forEach((el) => {
+    el.style.textWrap = '';
+    const r = document.createRange(); r.selectNodeContents(el);
+    const rects = [...r.getClientRects()].filter((x) => x.width), last = Math.max(...rects.map((x) => x.top));
+    const end = rects.filter((x) => Math.abs(x.top - last) < 4), size = parseFloat(getComputedStyle(el).fontSize);
+    if (end.length < rects.length && Math.max(...end.map((x) => x.right)) - el.getBoundingClientRect().left < size * 4.6) el.style.textWrap = 'balance';
+  });
+  addEventListener('resize', tidy);
+  if (document.fonts) document.fonts.ready.then(tidy);
   const params = new URLSearchParams(location.search);
   const PREVIEW = params.has('preview'); // 制作用。何も保存しない
 
@@ -63,20 +76,20 @@
   const face = (id) => `<img class="face" src="images/${id}.svg" width="200" height="220" alt="">`;
   const say = (name, body) => {
     const p = G.people.find((x) => x.name === name);
-    return `<blockquote>${p ? face(p.id) : ''}<b>${esc(name)}</b><p>${text(`「${body}」`)}</p></blockquote>`;
+    return `<blockquote>${p ? face(p.id) : ''}<b>${lines(name)}</b><p><i>「</i>${lines(`${body}」`)}</p></blockquote>`;
   };
   const part = (p) => {
-    if (p.letter) return `<article class="letter"><p>${text(p.letter)}</p>${p.from ? `<p class="from">${esc(p.from)}</p>` : ''}</article>`;
+    if (p.letter) return `<article class="letter"><p>${lines(p.letter)}</p>${p.from ? `<p class="from">${esc(p.from)}</p>` : ''}</article>`;
     if (p.say) return say(p.name, p.say);
     if (p.big) return `<p class="big">${text(p.big)}</p>`;
     if (p.image) return `<div class="frame"><img src="${esc(p.image)}" alt="${esc(p.alt)}"></div>`;
-    if (p.suspects) return `<section class="card suspects"><h2>${esc(p.suspects)}</h2><ul>${G.listOrder.map((id) => [...G.people, ...G.others].find((x) => x.id === id)).map((x) => `<li>${face(x.id)}${esc(x.name)}</li>`).join('')}</ul></section>`;
-    return `<p class="tell">${text(p.text)}</p>`;
+    if (p.suspects) return `<section class="card suspects"><h2>${esc(p.suspects)}</h2><ul>${G.listOrder.map((id) => [...G.people, ...G.others].find((x) => x.id === id)).map((x) => `<li>${face(x.id)}<span>${lines(x.name)}</span></li>`).join('')}</ul></section>`;
+    return `<p class="tell">${lines(p.text)}</p>`;
   };
   const parts = (list) => list.map(part).join('');
-  const heading = (t) => (t ? `<h1 class="title">${text(t)}</h1>` : '');
+  const heading = (t) => (t ? `<h1 class="title">${lines(t)}</h1>` : '');
   // 話を聞く相手と、向かう場所
-  const meet = (p) => `<section class="meet">${face(p.id)}<dl><dt>話を聞く相手</dt><dd>${esc(p.name)}</dd><dt>向かう場所</dt><dd>${esc(p.place)}</dd></dl>
+  const meet = (p) => `<section class="meet">${face(p.id)}<dl><dt>話を聞く相手</dt><dd>${lines(p.name)}</dd><dt>向かう場所</dt><dd>${lines(p.place)}</dd></dl>
     <a class="sub" target="_blank" rel="noopener" href="${esc(p.map.startsWith('https:') ? p.map : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.map)}`)}">地図で開く</a></section>`;
   const uploader = (button) => `<section class="card">
       <label class="file"><span id="pre"></span><span class="sub" id="pick"></span><input id="file" type="file" accept="image/*"></label>
@@ -131,7 +144,7 @@
         else if (solved.has(no)) h.innerHTML = '';
         else if (hintUsed) h.innerHTML = `<p class="used">ヒントは case ${hintUsed} で使いました</p>`;
         else if (asking) {
-          h.innerHTML = '<section class="card"><p>ヒントを見られるのは、最後の問いまでを通して1回だけです。ここで使いますか？</p><div class="two"><button type="button" class="sub">やめておく</button><button type="button" class="main">ここで使う</button></div></section>';
+          h.innerHTML = '<section class="card"><p>' + lines('ヒントを見られるのは、最後の問いまでを通して1回だけです。\nここで使いますか？') + '</p><div class="two"><button type="button" class="sub">やめておく</button><button type="button" class="main">ここで使う</button></div></section>';
           h.querySelector('.main').onclick = () => { useHint(no); boxes.forEach((b) => showHint(b)); };
           h.querySelector('.sub').onclick = () => showHint(box);
         } else {
@@ -160,18 +173,18 @@
     },
     visit(s) {
       const p = person(s.person);
-      app.innerHTML = `${s.noMeet ? '' : meet(p)}${say(p.name, p.talk)}<p class="tell">この場所に立ち、同じ景色を写真に撮ってきてほしい。</p>${uploader('次へ')}`;
+      app.innerHTML = `${s.noMeet ? '' : meet(p)}${say(p.name, p.talk)}<p class="tell">${lines('この場所に立ち、同じ景色を写真に撮ってきてほしい。')}</p>${uploader('次へ')}`;
       bindUpload(p.id);
     },
     after(s) {
       const p = person(s.person);
-      app.innerHTML = `${p.before ? `<p class="tell">${text(p.before)}</p>` : ''}${say(p.name, p.after)}<button class="main" id="go">${esc(s.button || '次へ')}</button>`;
+      app.innerHTML = `${p.before ? `<p class="tell">${lines(p.before)}</p>` : ''}${say(p.name, p.after + (p.next ? `\n${p.next}` : ''))}<button class="main" id="go">${esc(s.button || '次へ')}</button>`;
     },
     pick(s) {
       const many = s.count > 1;
-      app.innerHTML = `${heading(s.title)}<p class="tell">${text(s.text)}</p>
+      app.innerHTML = `${heading(s.title)}<p class="tell">${lines(s.text)}</p>
         ${G.people.map((p) => `<section class="compare">${shot(p.id, `${p.place}で撮った写真`)}${say(p.name, p.talk)}${s.showAfter ? say(p.name, p.after) : ''}</section>`).join('')}
-        <section class="card"><form id="form"><fieldset class="choices"><legend>${esc(s.ask || `${s.count}人選ぶ`)}</legend>${G.people.map((p) => `<label><input type="${many ? 'checkbox' : 'radio'}" name="who" value="${esc(p.id)}">${face(p.id)}<span>${esc(p.name)}</span></label>`).join('')}</fieldset>
+        <section class="card"><form id="form"><fieldset class="choices"><legend>${esc(s.ask || `${s.count}人選ぶ`)}</legend>${G.people.map((p) => `<label><input type="${many ? 'checkbox' : 'radio'}" name="who" value="${esc(p.id)}">${face(p.id)}<span>${lines(p.name)}</span></label>`).join('')}</fieldset>
           <p id="result" class="result" role="status"></p><button class="main">${esc(s.button)}</button></form></section>`;
       $('form').onsubmit = (e) => {
         e.preventDefault();
@@ -187,7 +200,7 @@
         <div class="pairs">${G.people.map((p) => hang(shot(p.id, `${p.place}で撮った写真`), p.place)).join('')}
         ${hang(shot('walk', s.walk), s.walk)}${hang(shot('city', s.city), s.city)}${hang(shot('team', s.team), s.team)}</div>
         <div class="last">${hang(`<button type="button" class="shot"><img src="${esc(s.last.src)}" alt="${esc(s.last.caption)}"></button>`, s.last.caption)}</div>
-        <p class="plate">${text(s.text)}</p></section>`;
+        <p class="plate">${lines(s.text)}</p></section>`;
     },
   };
 
@@ -204,6 +217,7 @@
     $('back').hidden = step < 2;
     windows();
     views[cur.type](cur);
+    tidy();
     if ($('go')) $('go').onclick = next;
     scrollTo(0, 0);
   };
