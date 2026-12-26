@@ -169,7 +169,7 @@
       };
     },
     show(s) {
-      const hang = (img, caption) => (img ? `<figure>${img}<figcaption>${esc(caption)}</figcaption></figure>` : '');
+      const hang = (img, caption) => (img ? `<figure>${img}<figcaption>${text(caption)}</figcaption></figure>` : '');
       app.innerHTML = `<section class="show"><h1><img src="images/title.png" alt="写真展　${esc(s.title)}"></h1>
         <div class="pairs">${hang(`<button type="button" class="shot"><img src="${esc(s.last.src)}" alt="${esc(s.last.caption)}"></button>`, s.last.caption)}
         ${G.people.map((p) => hang(shot(p.id, `${p.place}で撮った写真`), p.place)).join('')}
