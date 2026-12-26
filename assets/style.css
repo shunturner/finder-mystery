@@ -43,6 +43,14 @@ blockquote b { font-size: 14px; color: #ffe0b0; }
 blockquote p { font-family: var(--mincho); font-size: 18px; line-height: 2; }
 /* 地の文 */
 .tell { color: #fff; font-family: var(--mincho); font-size: 18px; line-height: 2.1; text-shadow: 0 1px 12px #000, 0 0 3px #000a; }
+.face { display: block; width: 76px; height: auto; }
+blockquote .face { float: left; margin: 0 14px 6px 0; }
+.meet { display: grid; grid-template-columns: 104px 1fr; gap: 0 18px; align-items: center; }
+.meet .face { width: 104px; }
+.meet .sub { grid-column: 1 / -1; }
+.choices .face { width: 46px; }
+.used { padding: 12px 16px; background: #0d2329cc; color: #fff; text-align: center; border-radius: 4px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
 .meet dl { margin: 0 0 14px; }
 .meet dt { font-size: 14px; color: var(--soft); }
 .meet dd { margin: 0 0 8px; font-family: var(--mincho); font-size: 22px; font-weight: 700; line-height: 1.5; }

@@ -57,7 +57,12 @@
   // 表記のゆれをそろえる
   const norm = (s) => String(s).normalize('NFKC').toLowerCase()
     .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[\s、。,.・!?「」]/g, '');
-  const say = (name, body) => `<blockquote><b>${esc(name)}</b><p>${text(`「${body}」`)}</p></blockquote>`;
+  // 5人のシルエット（images/容疑者の id.svg）
+  const face = (id) => `<img class="face" src="images/${id}.svg" width="200" height="220" alt="">`;
+  const say = (name, body) => {
+    const p = G.people.find((x) => x.name === name);
+    return `<blockquote>${p ? face(p.id) : ''}<b>${esc(name)}</b><p>${text(`「${body}」`)}</p></blockquote>`;
+  };
   const part = (p) => {
     if (p.letter) return `<article class="letter"><p>${text(p.letter)}</p>${p.from ? `<p class="from">${esc(p.from)}</p>` : ''}</article>`;
     if (p.say) return say(p.name, p.say);
@@ -68,7 +73,7 @@
   const parts = (list) => list.map(part).join('');
   const heading = (t) => (t ? `<h1 class="title">${esc(t)}</h1>` : '');
   // 話を聞く相手と、向かう場所
-  const meet = (p) => `<section class="meet"><dl><dt>話を聞く相手</dt><dd>${esc(p.name)}</dd><dt>向かう場所</dt><dd>${esc(p.place)}</dd></dl>
+  const meet = (p) => `<section class="meet">${face(p.id)}<dl><dt>話を聞く相手</dt><dd>${esc(p.name)}</dd><dt>向かう場所</dt><dd>${esc(p.place)}</dd></dl>
     <a class="sub" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.map)}">地図で開く</a></section>`;
   const uploader = (button) => `<section class="card"><div id="pre"></div>
       <label class="sub file"><span id="pick"></span><input id="file" type="file" accept="image/*"></label>
@@ -98,7 +103,10 @@
     show();
   };
   const shot = (key, alt) => (photos[key] ? `<button type="button" class="shot"><img src="${esc(photos[key])}" alt="${esc(alt)}"></button>` : '');
-  const opened = {};
+  // ヒントは全部で1回だけ。使った case の番号を覚えておく
+  let hintUsed = 0;
+  if (!PREVIEW) try { hintUsed = +localStorage.getItem('finder5w_hint') || 0; } catch (e) { /* 使っていない扱い */ }
+  const useHint = (no) => { hintUsed = no; if (!PREVIEW) try { localStorage.setItem('finder5w_hint', no); } catch (e) { /* 保存できなくても続ける */ } };
 
   const views = {
     cover() {
@@ -111,15 +119,27 @@
       app.innerHTML = `<h1 class="sr">case ${no}</h1><img class="nazo" src="images/case${no}.jpg" width="1080" height="1080" alt="${esc(p.alt)}">
         <section class="card"><form id="form"><label for="answer">答え</label><div class="row"><input id="answer" autocomplete="off" autocapitalize="off" enterkeyhint="done"><button class="main">判定</button></div></form>
           <p id="result" class="result" role="status"></p></section>
-        <button type="button" class="sub" id="hint">ヒントを見る</button><img class="nazo" id="hintimg" src="images/case${no}-hint.jpg" width="1080" height="1080" alt="ヒント" hidden>`;
+        <div id="hint"></div>`;
       $('form').onsubmit = (e) => {
         e.preventDefault();
         const v = norm($('answer').value);
         if (v && p.answers.some((a) => norm(a) === v)) next();
         else $('result').textContent = v ? '違うようだ。もう一度、考えてみよう。' : '答えを入力してください。';
       };
-      const openHint = () => { opened[no] = true; $('hint').hidden = true; $('hintimg').hidden = false; };
-      $('hint').onclick = openHint; if (opened[no]) openHint();
+      const showHint = (asking) => {
+        const box = $('hint');
+        if (hintUsed === no) box.innerHTML = `<img class="nazo" src="images/case${no}-hint.jpg" width="1080" height="1080" alt="ヒント">`;
+        else if (hintUsed) box.innerHTML = `<p class="used">ヒントは case ${hintUsed} で使いました</p>`;
+        else if (asking) {
+          box.innerHTML = '<section class="card"><p>ヒントを見られるのは、最後の問いまでを通して1回だけです。ここで使いますか？</p><div class="two"><button type="button" class="sub" id="no">やめておく</button><button type="button" class="main" id="yes">ここで使う</button></div></section>';
+          $('yes').onclick = () => { useHint(no); showHint(); };
+          $('no').onclick = () => showHint();
+        } else {
+          box.innerHTML = '<button type="button" class="sub" id="ask">ヒントを見る（1回だけ）</button>';
+          $('ask').onclick = () => showHint(true);
+        }
+      };
+      showHint();
     },
     photo(s) {
       app.innerHTML = `${s.meet ? meet(person(s.person)) : ''}${parts(s.parts)}${uploader(s.button)}`;
@@ -138,7 +158,7 @@
       const many = s.count > 1;
       app.innerHTML = `${heading(s.title)}<p class="tell">${text(s.text)}</p>
         ${G.people.map((p) => `<section class="compare">${shot(p.id, `${p.place}で撮った写真`)}${say(p.name, p.talk)}${s.showAfter ? say(p.name, p.after) : ''}</section>`).join('')}
-        <section class="card"><form id="form"><fieldset class="choices"><legend>${esc(s.ask || `${s.count}人選ぶ`)}</legend>${G.people.map((p) => `<label><input type="${many ? 'checkbox' : 'radio'}" name="who" value="${esc(p.id)}"><span>${esc(p.name)}</span></label>`).join('')}</fieldset>
+        <section class="card"><form id="form"><fieldset class="choices"><legend>${esc(s.ask || `${s.count}人選ぶ`)}</legend>${G.people.map((p) => `<label><input type="${many ? 'checkbox' : 'radio'}" name="who" value="${esc(p.id)}">${face(p.id)}<span>${esc(p.name)}</span></label>`).join('')}</fieldset>
           <p id="result" class="result" role="status"></p><button class="main">${esc(s.button)}</button></form></section>`;
       $('form').onsubmit = (e) => {
         e.preventDefault();
