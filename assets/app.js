@@ -104,9 +104,9 @@
       const result = $('result');
       result.textContent = '写真を読み込んでいます…';
       let blob;
-      try { blob = await shrink(f); } catch (err) { result.textContent = 'この写真は読み込めませんでした。別の写真を選んでください。'; return; }
+      try { blob = await shrink(f); } catch (err) { result.textContent = 'この写真は読み込めませんでした\n別の写真を選んでください'; return; }
       photos[key] = URL.createObjectURL(blob);
-      if (!PREVIEW) try { await savePhoto(key, blob); } catch (err) { notice('写真を保存できませんでした。この画面を閉じると写真が消えるので、開いたままにしてください。'); }
+      if (!PREVIEW) try { await savePhoto(key, blob); } catch (err) { notice('写真を保存できませんでした\nこの画面を閉じると写真が消えるので、開いたままにしてください'); }
       windows();
       if (step === at) { $('result').textContent = ''; show(); }
     };
@@ -138,7 +138,7 @@
         else if (solved.has(no)) h.innerHTML = '';
         else if (hintUsed) h.innerHTML = `<p class="used">ヒントは case ${hintUsed} で使いました</p>`;
         else if (asking) {
-          h.innerHTML = '<section class="card"><p>' + lines('ヒントを見られるのは、最後の問いまでを通して1回だけです。\nここで使いますか？') + '</p><div class="two"><button type="button" class="sub">やめておく</button><button type="button" class="main">ここで使う</button></div></section>';
+          h.innerHTML = '<section class="card"><p>' + lines('ヒントを見られるのは、最後の問いまでを通して1回だけです\nここで使いますか？') + '</p><div class="two"><button type="button" class="sub">やめておく</button><button type="button" class="main">ここで使う</button></div></section>';
           h.querySelector('.main').onclick = () => { useHint(no); boxes.forEach((b) => showHint(b)); };
           h.querySelector('.sub').onclick = () => showHint(box);
         } else {
@@ -152,11 +152,11 @@
         box.querySelector('form').onsubmit = (e) => {
           e.preventDefault();
           const v = norm(input.value);
-          if (!v || !G.puzzles[no].answers.some((a) => norm(a) === v)) { result.textContent = v ? '違うようだ。もう一度、考えてみよう。' : '答えを入力してください。'; return; }
+          if (!v || !G.puzzles[no].answers.some((a) => norm(a) === v)) { result.textContent = v ? '違うようだ\nもう一度、考えてみよう' : '答えを入力してください'; return; }
           solved.add(no);
           if (solved.size === nos.length) { next(); return; }
           input.disabled = true; box.querySelector('form .main').hidden = true;
-          result.textContent = '正解！　もうひとつの謎も解こう。';
+          result.textContent = '正解！　もうひとつの謎も解こう';
           showHint(box);
         };
       });
@@ -167,7 +167,7 @@
     },
     visit(s) {
       const p = person(s.person);
-      app.innerHTML = `${s.noMeet ? '' : meet(p)}${say(p.name, p.talk)}<p class="tell">${lines('この場所に立ち、同じ景色を写真に撮ってきてほしい。')}</p>${uploader('次へ')}`;
+      app.innerHTML = `${s.noMeet ? '' : meet(p)}${say(p.name, p.talk)}<p class="tell">${lines('この場所に立ち、同じ景色を写真に撮ってきてほしい')}</p>${uploader('次へ')}`;
       bindUpload(p.id);
     },
     after(s) {
@@ -184,7 +184,7 @@
       $('form').onsubmit = (e) => {
         e.preventDefault();
         const v = new FormData(e.target).getAll('who');
-        if (v.length !== s.count) $('result').textContent = `${s.count}人選んでください。`;
+        if (v.length !== s.count) $('result').textContent = `${s.count}人選んでください`;
         else if (v.every((id) => s.answers.includes(id))) next();
         else $('result').textContent = s.wrong;
       };
@@ -230,7 +230,7 @@
       STEPS.slice(0, step).forEach((x, i) => { const key = x.type === 'photo' ? x.key : x.type === 'visit' && x.person; if (key) photos[key] = `images/bg-${sample[i % 3]}.jpg`; });
     } else {
       try { step = Math.max(STEPS.findIndex((s) => stepId(s) === localStorage.getItem('finder5w_step')), 0); } catch (e) { /* 最初から */ }
-      try { await loadPhotos(); } catch (e) { notice('このブラウザでは写真を残せません。プライベートモードを切って、開き直してください。'); }
+      try { await loadPhotos(); } catch (e) { notice('このブラウザでは写真を残せません\nプライベートモードを切って、開き直してください'); }
     }
     render();
   })();

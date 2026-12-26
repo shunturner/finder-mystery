@@ -23,7 +23,7 @@ body { margin: 0; min-height: 100vh; background: var(--night); color: var(--ink)
 #windows i { width: 30px; height: 40px; display: grid; place-items: center; font-style: normal; font-size: 13px; color: #fff; background: #24424a; border: 2px solid #52707a; border-radius: 15px 15px 0 0; }
 #windows .lit { background: var(--lamp); border-color: #fff1d6; color: var(--ink); box-shadow: 0 0 12px #ffc36b99; }
 #windows .now { border-color: #fff; }
-#notice { max-width: 560px; margin: 12px auto 0; padding: 10px 16px; background: var(--lamp); font-size: 14px; }
+#notice { white-space: pre-line; max-width: 560px; margin: 12px auto 0; padding: 10px 16px; background: var(--lamp); font-size: 14px; }
 
 main { max-width: 560px; margin: auto; padding: 24px 16px 64px; display: grid; gap: 18px; }
 /* 読むだけの画面は、文章が短いとき画面の真ん中に出す（長いときは上から） */
@@ -92,7 +92,7 @@ form label[for] { display: block; font-size: 14px; }
 .row { display: flex; gap: 8px; }
 .row input { flex: 1; min-height: 52px; padding: 8px 12px; border: 2px solid var(--night); border-radius: 4px; background: #fff; color: var(--ink); }
 .row .main { width: auto; white-space: nowrap; }
-.result:not(:empty) { margin: 10px 0; font-weight: 700; color: var(--brick); }
+.result:not(:empty) { white-space: pre-line; margin: 10px 0; font-weight: 700; color: var(--brick); }
 .figure { display: block; width: 100%; }
 .why { color: #fff; font-size: clamp(16px, 5.1vw, 24px); text-align: center; text-shadow: 0 1px 12px #000, 0 0 3px #000a; }
 .case { display: grid; gap: 18px; }
