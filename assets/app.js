@@ -77,7 +77,7 @@
   const heading = (t) => (t ? `<h1 class="title">${text(t)}</h1>` : '');
   // 話を聞く相手と、向かう場所
   const meet = (p) => `<section class="meet">${face(p.id)}<dl><dt>話を聞く相手</dt><dd>${esc(p.name)}</dd><dt>向かう場所</dt><dd>${esc(p.place)}</dd></dl>
-    <a class="sub" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.map)}">地図で開く</a></section>`;
+    <a class="sub" target="_blank" rel="noopener" href="${esc(p.map.startsWith('https:') ? p.map : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.map)}`)}">地図で開く</a></section>`;
   const uploader = (button) => `<section class="card">
       <label class="file"><span id="pre"></span><span class="sub" id="pick"></span><input id="file" type="file" accept="image/*"></label>
       <p id="result" class="result" role="status"></p></section>
