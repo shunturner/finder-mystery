@@ -112,6 +112,9 @@ window.GAME = {
 着いたら、見せ合うんだよ` }] },
     { type: 'visit', person: 'nakama', bg: 'street', noMeet: true },
     { type: 'after', person: 'nakama', bg: 'street' },
+    { type: 'story', name: '休憩', bg: 'street', button: '次へ', parts: [{ text: `調査も進んできたし、そろそろ休憩しよう
+
+調査再開の準備ができたら全員揃って次へ` }] },
 
     { type: 'puzzle', no: [3, 4], person: 'kisha', bg: 'street' },
     { type: 'visit', person: 'kisha', bg: 'street' },
