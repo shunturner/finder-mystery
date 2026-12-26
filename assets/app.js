@@ -165,7 +165,7 @@
     },
     after(s) {
       const p = person(s.person);
-      app.innerHTML = `${shot(p.id, `${p.place}で撮った写真`)}${p.before ? `<p class="tell">${text(p.before)}</p>` : ''}${say(p.name, p.after)}<button class="main" id="go">${esc(s.button || '次へ')}</button>`;
+      app.innerHTML = `${p.before ? `<p class="tell">${text(p.before)}</p>` : ''}${say(p.name, p.after)}<button class="main" id="go">${esc(s.button || '次へ')}</button>`;
     },
     pick(s) {
       const many = s.count > 1;
@@ -199,6 +199,7 @@
   const render = () => {
     const cur = STEPS[step];
     document.body.dataset.bg = cur.bg;
+    document.body.dataset.type = cur.type;
     $('bar').hidden = cur.type === 'cover';
     $('back').hidden = step < 2;
     windows();
