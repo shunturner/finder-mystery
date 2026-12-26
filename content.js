@@ -125,8 +125,10 @@ window.GAME = {
 
 調査再開の準備ができたら全員揃って次へ` }] },
 
-    { type: 'puzzle', no: [3, 4], person: 'kisha', bg: 'street' },
+    { type: 'puzzle', no: 3, person: 'kisha', bg: 'street' },
     { type: 'visit', person: 'kisha', bg: 'street' },
+    { type: 'puzzle', no: 4, person: 'kisha', bg: 'street', why: '謎を解いて記者の話を聞こう', parts: [{ name: 'ウォルターを追っていた記者', say: `取材をしていて、気になる謎を見つけたんです。
+解いてもらえませんか` }] },
     { type: 'after', person: 'kisha', bg: 'street', button: '次の容疑者へ' },
 
     { type: 'puzzle', no: 5, person: 'shushuka', bg: 'street' },
