@@ -76,7 +76,7 @@ window.GAME = {
 
   // 進む順番。上から1画面ずつ
   //   story … 読む画面   puzzle … 謎（no に2つ並べると同時に出る。why で解く理由を変えられる）   photo … 写真を載せる画面   visit … 話を聞いて、その場所で撮る画面
-  //   after … 写真を載せたあとの話   pick … 人を選ぶ画面   show … 写真展   card … ストーリーに載せられる記念の1枚（画像は assets/card.js で作る）
+  //   after … 写真を載せたあとの話   pick … 人を選ぶ画面   show … 写真展   （enter: 'burst' … 影がグワッと迫ってきて切り替わる）   card … ストーリーに載せられる記念の1枚（画像は assets/card.js で作る）
   //   文章の部品： { text } 地の文  { letter } 手紙  { say, name } 話し言葉  { big } 大きく出す1行  { image } 画像  { envelope } 3秒後に落ちてくる封筒（これより下は、落ちたあとに出る）  { suspects } 容疑者8人の一覧
   steps: [
     { type: 'cover', name: '表紙', bg: 'station' },
@@ -178,7 +178,7 @@ window.GAME = {
       text: 'どちらが犯人か話し合って決めよう',
       wrong: 'その人ではないようだ\n2人の言葉を、もう一度読み返してみよう' },
 
-    { type: 'story', name: '弟子の告白', bg: 'night', button: '次へ', parts: [{ name: 'ウォルターの一番弟子', say: `あの写真を盗んだのは、私です
+    { type: 'story', name: '弟子の告白', enter: 'burst', bg: 'night', button: '次へ', parts: [{ name: 'ウォルターの一番弟子', say: `あの写真を盗んだのは、私です
 
 目がほとんど見えなくなっても、毎朝カメラを持って街へ出る先生の背中が、私はずっと好きでした
 あの一枚のせいで「ウォルター・グラントは終わった」と言われるのだけは、耐えられなかった

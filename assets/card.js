@@ -45,10 +45,12 @@ window.makeCard = (() => {
     c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
     let bottom = Y + CH - 60;
     const col = (CW - 80) / facts.length;
+    let size = 42; do { c.font = `700 ${size}px ${mincho}`; size -= 1; } while (facts.some(([, v]) => c.measureText(v).width > col - 22) && size > 24);
+    const big = c.font;
     facts.forEach(([name, value], i) => {
       const x = X + 40 + col * (i + .5);
       c.font = `500 27px ${mincho}`; c.fillStyle = '#ffd89a'; c.fillText(name, x, bottom - 62);
-      let size = 42; do { c.font = `700 ${size}px ${mincho}`; size -= 2; } while (c.measureText(value).width > col - 16 && size > 24);
+      c.font = big;
       c.fillStyle = '#fff'; c.fillText(value, x, bottom);
     });
     c.shadowBlur = 0; c.fillStyle = 'rgba(255,216,154,.7)'; c.fillRect(X + 60, bottom - 122, CW - 120, 2);

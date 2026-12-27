@@ -153,6 +153,32 @@ form label[for] { display: block; font-size: 14px; }
 @keyframes blur { to { opacity: 0; filter: blur(10px); } }
 @keyframes float { from { opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) { @keyframes float { from { opacity: 0; transform: translateY(14px); } } }
+/* 弟子の告白へ。画面が迫って暗くなり、影がグワッと現れる */
+.burst { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #05090b00; animation: dark 3.2s both; }
+.burst main { position: absolute; left: 0; right: 0; animation: rush .6s cubic-bezier(.4, 0, .8, .6) both; }
+.burst .glow { position: absolute; inset: -30%; background: radial-gradient(closest-side, #ffb35c 0, #d2512a 34%, #5a1710 62%, transparent); animation: glow 3.2s both; }
+.burst > img { position: absolute; left: 50%; bottom: -4px; width: max(100vw, 62vh); margin-left: calc(max(100vw, 62vh) / -2); transform-origin: 50% 36%; animation: loom 3.2s both; }
+.bursting #app, .bursting #bar { animation: settle 1s 2.2s cubic-bezier(.1, .7, .2, 1) both; }
+@keyframes dark { 0% { background: #05090b00; } 17%, 72% { background: #05090b; opacity: 1; } 100% { background: #05090b; opacity: 0; } }
+@keyframes rush { to { opacity: 0; } }
+@keyframes glow { 0%, 17% { opacity: 0; } 27% { opacity: 1; } 70% { opacity: .8; } 88%, 100% { opacity: 0; } }
+@keyframes loom { 0%, 17% { opacity: 0; } 27%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes settle { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rush { to { opacity: 0; transform: scale(2); filter: blur(8px); } }
+  @keyframes glow { 0%, 17% { opacity: 0; transform: scale(.1); } 27% { opacity: 1; transform: scale(1.15); } 33% { opacity: .75; transform: scale(.95); } 70% { opacity: .9; transform: scale(1.1); } 90%, 100% { opacity: 0; transform: scale(1.8); } }
+  @keyframes loom {
+    0%, 17% { opacity: 0; transform: scale(.25); animation-timing-function: cubic-bezier(.2, 0, .1, 1); }
+    27% { opacity: 1; transform: scale(1.12); }
+    29% { transform: translate(-7px, 4px) scale(1.06); }
+    31% { transform: translate(6px, -4px) scale(1.09); }
+    33% { transform: translate(-3px, 2px) scale(1.06); }
+    35% { transform: scale(1.07); animation-timing-function: linear; }
+    68% { opacity: 1; transform: scale(1.2); animation-timing-function: cubic-bezier(.7, 0, .9, .5); }
+    90%, 100% { opacity: 0; transform: scale(6); }
+  }
+  @keyframes settle { from { opacity: 0; transform: scale(.9); } }
+}
 #zoom { border: 0; padding: 0; background: none; max-width: 96vw; max-height: 92vh; }
 #zoom::backdrop { background: #071114f0; }
 #zoom img { display: block; max-width: 96vw; max-height: 92vh; }

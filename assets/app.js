@@ -65,20 +65,24 @@
   const memo = {};
   const keep = (k, v) => { memo[k] = v; if (!PREVIEW) try { if (v === null) localStorage.removeItem(`finder5w_${k}`); else localStorage.setItem(`finder5w_${k}`, v); } catch (e) { /* 保存できなくても続ける */ } };
   const recall = (k) => { if (memo[k] === undefined && !PREVIEW) try { memo[k] = localStorage.getItem(`finder5w_${k}`); } catch (e) { /* 記録なし */ } return memo[k] ?? null; };
-  // 表紙の写しを上に重ねて、ゆっくり溶かしながら次の画面を出す
-  const melt = () => {
-    const old = document.createElement('div');
-    old.className = 'melt'; old.inert = true;
-    old.innerHTML = `<div class="melt-bg"></div><main style="top:${-scrollY}px">${app.innerHTML.replace(/ id="[^"]*"/g, '')}</main>`;
+  // 間違えた回数（謎の答えと、人を選ぶ画面）
+  const missed = () => keep('miss', (+recall('miss') || 0) + 1);
+  // 今の画面の写しを上に重ねて、動かしながら次の画面を出す
+  const cross = (name, back, front, time) => {
+    const old = document.createElement('div'), top = ($('bar').hidden ? 0 : $('bar').offsetHeight) - scrollY;
+    app.querySelectorAll('input').forEach((x) => x.toggleAttribute('checked', x.checked));
+    old.className = name; old.inert = true;
+    old.innerHTML = `${back}<main style="top:${top}px;transform-origin:50% ${innerHeight * .45 - top}px">${app.innerHTML.replace(/ (id|name|for)="[^"]*"/g, '')}</main>${front}`;
     document.body.append(old);
-    document.body.classList.add('melting');
-    setTimeout(() => { old.remove(); document.body.classList.remove('melting'); }, 2700);
+    document.body.classList.add(`${name}ing`);
+    setTimeout(() => { old.remove(); document.body.classList.remove(`${name}ing`); }, time);
   };
   const go = (n) => {
     const leaving = step === 0 && n > 0;
     // 途中で表紙まで戻っても、写真を撮り始めていれば時刻は測り直さない
-    if (leaving && !(photos.team && recall('start'))) { keep('start', Date.now()); keep('end', null); }
-    if (leaving) melt();
+    if (leaving && !(photos.team && recall('start'))) { keep('start', Date.now()); keep('end', null); keep('miss', 0); }
+    if (leaving) cross('melt', '<div class="melt-bg"></div>', '', 2700); // 表紙からは、ゆっくり溶ける
+    else if (n > step && STEPS[n].enter === 'burst') cross('burst', '', '<div class="glow"></div><img src="images/deshi-shadow.svg" alt="">', 3300);
     step = n;
     if (STEPS[step].type === 'show' && !recall('end')) keep('end', Date.now());
     saveStep(); render();
@@ -174,7 +178,7 @@
         box.querySelector('form').onsubmit = (e) => {
           e.preventDefault();
           const v = norm(input.value);
-          if (!v || !G.puzzles[no].answers.some((a) => norm(a) === v)) { result.textContent = v ? '違うようだ\nもう一度、考えてみよう' : '答えを入力してください'; return; }
+          if (!v || !G.puzzles[no].answers.some((a) => norm(a) === v)) { if (v) missed(); result.textContent = v ? '違うようだ\nもう一度、考えてみよう' : '答えを入力してください'; return; }
           solved.add(no);
           if (solved.size === nos.length) { next(); return; }
           input.disabled = true; box.querySelector('form .main').hidden = true;
@@ -208,7 +212,7 @@
         const v = new FormData(e.target).getAll('who');
         if (v.length !== s.count) $('result').textContent = `${s.count}人選んでください`;
         else if (v.every((id) => s.answers.includes(id))) next();
-        else $('result').textContent = s.wrong;
+        else { missed(); $('result').textContent = s.wrong; }
       };
     },
     show(s) {
@@ -226,6 +230,7 @@
       if (PREVIEW) facts.push(['クリア時間', '2時間40分']);
       else if (start) facts.push(['クリア時間', `${min >= 60 ? `${Math.floor(min / 60)}時間` : ''}${min % 60 || min < 60 ? `${min % 60}分` : ''}`]);
       facts.push(['ヒント使用', hintUsed ? 'あり' : 'なし']);
+      facts.push(['間違えた回数', `${+recall('miss') || 0}回`]);
       const withTeam = !!photos.team && recall('team') !== 'off';
       app.innerHTML = `<img class="keepsake" id="card" width="1080" height="1920" alt="記念の一枚">
         <section class="card made"><label for="comment">感想</label><textarea id="comment" rows="3" maxlength="100" placeholder="100文字まで">${esc(recall('comment') || '')}</textarea>
@@ -269,6 +274,7 @@
     windows();
     views[cur.type](cur);
     // 次の画面の画像を先に読んでおく
+    if ((STEPS[step + 1] || {}).enter) new Image().src = 'images/deshi-shadow.svg';
     if (cur.type === 'cover') new Image().src = 'images/bg-building.jpg';
     ((STEPS[step + 1] || {}).parts || []).forEach((p) => { if (p.image) new Image().src = p.image; });
     if ($('go')) $('go').onclick = next;
