@@ -77,7 +77,7 @@ window.GAME = {
   // 進む順番。上から1画面ずつ
   //   story … 読む画面   puzzle … 謎（no に2つ並べると同時に出る。why で解く理由を変えられる）   photo … 写真を載せる画面   visit … 話を聞いて、その場所で撮る画面
   //   after … 写真を載せたあとの話   pick … 人を選ぶ画面   show … 写真展
-  //   文章の部品： { text } 地の文  { letter } 手紙  { say, name } 話し言葉  { big } 大きく出す1行  { image } 画像  { suspects } 容疑者8人の一覧
+  //   文章の部品： { text } 地の文  { letter } 手紙  { say, name } 話し言葉  { big } 大きく出す1行  { image } 画像  { envelope } 3秒後に落ちてくる封筒（これより下は、落ちたあとに出る）  { suspects } 容疑者8人の一覧
   steps: [
     { type: 'cover', name: '表紙', bg: 'station' },
     { type: 'story', name: 'ナレーション', bg: 'building', button: '次へ', parts: [{ text: `2026年12月
@@ -191,8 +191,8 @@ window.GAME = {
 
 最後の写真はこちらです` }] },
     { type: 'story', name: '写真が戻る', bg: 'night', button: '封筒を開ける', parts: [
-      { text: 'ピントの外れた1枚の写真だった' },
       { image: 'images/last-photo.jpg', alt: 'ウォルター・グラントの最後の一枚。ピントが合っていない、夜の駅舎と電車の写真' },
+      { envelope: true },
       { text: `写真を受け取ったとき、額の裏から一通の封筒が落ちた
 弟子の名前が書かれている` }] },
     { type: 'story', name: 'ウォルターの手紙', bg: 'night', button: '写真展へ', parts: [{ letter: `この写真を見て、君は困っているだろうね

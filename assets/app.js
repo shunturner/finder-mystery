@@ -77,6 +77,7 @@
     if (p.say) return say(p.name, p.say);
     if (p.big) return `<p class="big">${lines(p.big)}</p>`;
     if (p.image) return `<div class="frame"><img src="${esc(p.image)}" alt="${esc(p.alt)}"></div>`;
+    if (p.envelope) return `<div class="envelope" aria-hidden="true"><svg viewBox="0 0 180 120"><rect x="1" y="1" width="178" height="118" rx="3" fill="#e6d2a6" stroke="#a98a58"/><path d="M2 118 68 58M178 118 112 58" fill="none" stroke="#b99a66"/><path d="M2 2 90 74 178 2Z" fill="#f0dfb9" stroke="#a98a58" stroke-linejoin="round"/><circle cx="90" cy="70" r="13" fill="#8f2f22"/><circle cx="90" cy="70" r="8.5" fill="none" stroke="#c4614f" stroke-width="1.5"/><path d="M112 100c5-9 8-9 7-2s5 3 8-3 6-2 5 3 6 2 9-3 6 0 6 3 6 1 10-3" fill="none" stroke="#3a2614" stroke-width="1.8" stroke-linecap="round"/></svg></div>`;
     if (p.suspects) return `<section class="card suspects"><h2>${esc(p.suspects)}</h2><ul>${G.listOrder.map((id) => [...G.people, ...G.others].find((x) => x.id === id)).map((x) => `<li>${face(x.id)}<span>${lines(x.name)}</span></li>`).join('')}</ul></section>`;
     return `<p class="tell">${lines(p.text)}</p>`;
   };
@@ -212,6 +213,8 @@
     $('back').hidden = step < 2;
     windows();
     views[cur.type](cur);
+    // 次の画面の画像を先に読んでおく
+    ((STEPS[step + 1] || {}).parts || []).forEach((p) => { if (p.image) new Image().src = p.image; });
     if ($('go')) $('go').onclick = next;
     scrollTo(0, 0);
   };

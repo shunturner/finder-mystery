@@ -69,9 +69,22 @@ blockquote .face { width: 64px; }
 .meet dd { margin: 0 0 8px; font-family: var(--mincho); font-size: 19px; font-weight: 700; line-height: 1.5; }
 /* 秘密の1行 */
 .big { padding: 40px 0; color: #fff; font-family: var(--mincho); font-size: clamp(24px, 8vw, 44px); font-weight: 700; line-height: 1.7; }
-.frame { padding: 16px; background: #fdfbf6; border: 9px solid #2b1a12; box-shadow: 0 14px 26px #000a; }
+.frame { position: relative; z-index: 1; padding: 16px; background: #fdfbf6; border: 9px solid #2b1a12; box-shadow: 0 14px 26px #000a; }
 .frame img { display: block; width: 100%; }
+/* 額の裏から封筒が落ちて、そのあとに文章とボタンが出る */
+.envelope { width: min(44vw, 180px); margin: 6px auto 10px; transform: rotate(-4deg); animation: arrive .6s 3s both; }
+.envelope svg { display: block; width: 100%; filter: drop-shadow(0 8px 10px #000a); }
+.envelope ~ * { animation: arrive 1s 4.8s both; }
+@keyframes arrive { from { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: no-preference) {
+  .envelope { animation: fall 1.7s 3s both; }
+  @keyframes fall {
+    0% { transform: translateY(calc(-100% - 40px)); animation-timing-function: ease-in; }
+    35% { transform: translate(-16px, -62%) rotate(9deg); animation-timing-function: ease-in-out; }
+    72% { transform: translate(10px, 0) rotate(-11deg); animation-timing-function: ease-out; }
+    84% { transform: translate(3px, -9%) rotate(-2deg); animation-timing-function: ease-in; }
+    100% { transform: rotate(-4deg); }
+  }
   .big { animation: appear 1.8s 1.4s both; }
   .big ~ * { animation: appear 1s 3.6s both; }
   @keyframes appear { from { opacity: 0; } }
