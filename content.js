@@ -76,7 +76,7 @@ window.GAME = {
 
   // 進む順番。上から1画面ずつ
   //   story … 読む画面   puzzle … 謎（no に2つ並べると同時に出る。why で解く理由を変えられる）   photo … 写真を載せる画面   visit … 話を聞いて、その場所で撮る画面
-  //   after … 写真を載せたあとの話   pick … 人を選ぶ画面   show … 写真展   （enter: 'burst' … 影がグワッと迫ってきて切り替わる）   card … ストーリーに載せられる記念の1枚（画像は assets/card.js で作る）
+  //   after … 写真を載せたあとの話   pick … 人を選ぶ画面   show … 写真展   （enter: 'burst' … 影がグワッと迫ってきて切り替わる、enter: 'warm' … 暖かい光に包まれて切り替わる）   card … ストーリーに載せられる記念の1枚（画像は assets/card.js で作る）
   //   文章の部品： { text } 地の文  { letter } 手紙  { say, name } 話し言葉  { big } 大きく出す1行  { image } 画像  { envelope } 3秒後に落ちてくる封筒（これより下は、落ちたあとに出る）  { suspects } 容疑者8人の一覧
   steps: [
     { type: 'cover', name: '表紙', bg: 'station' },
@@ -196,7 +196,7 @@ window.GAME = {
       { text: `写真を受け取ったとき、額の裏から一通の封筒が落ちた
 弟子の名前が書かれている` }] },
     // 画面に出るのは hand の画像。文章を変えたら画像も作り直す
-    { type: 'story', name: '遠藤の手紙', bg: 'night', button: '写真展へ', parts: [{ letter: `この写真を見て、君は困っているだろうね
+    { type: 'story', name: '遠藤の手紙', bg: 'night', button: '翌日', parts: [{ letter: `この写真を見て、君は困っているだろうね
 ピントが合っていないことは、
 わかっていたよ
 
@@ -212,7 +212,9 @@ window.GAME = {
 笑われたってかまわない
 胸を張って飾ってくれ
 私の目になってくれて、ありがとう`, from: '遠藤 一会', hand: 'images/endo-letter.webp' }] },
-    { type: 'show', name: '写真展', title: 'シャッターの理由', bg: 'gallery',
+    { type: 'story', name: '翌日', bg: 'morning', button: '写真展に入る', parts: [{ text: `写真を愛する人たちのために写真展の準備を急いで進めた関係者たち
+完成した写真展を見にいこう` }] },
+    { type: 'show', name: '写真展', enter: 'warm', title: 'シャッターの理由', bg: 'gallery',
       text: `盗まれた一枚は、会場の一番奥に戻った
 その隣には、今日あなたが撮った写真が並んでいる
 

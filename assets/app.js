@@ -74,6 +74,9 @@
     old.className = name; old.inert = true;
     old.innerHTML = `${back}<main style="top:${top}px;transform-origin:50% ${innerHeight * .45 - top}px">${app.innerHTML.replace(/ (id|name|for)="[^"]*"/g, '')}</main>${front}`;
     document.body.append(old);
+    // 次の画面の並べ方に引っぱられて写しがずれないよう、今の並べ方のまま固める
+    const copy = old.querySelector('main'), css = getComputedStyle(app);
+    ['minHeight', 'paddingBottom', 'alignContent'].forEach((k) => { copy.style[k] = css[k]; });
     document.body.classList.add(`${name}ing`);
     setTimeout(() => { old.remove(); document.body.classList.remove(`${name}ing`); }, time);
   };
@@ -85,6 +88,7 @@
     if (leaving && !(photos.team && recall('start'))) { keep('start', Date.now()); keep('end', null); keep('miss', 0); }
     if (leaving) cross('melt', '<div class="melt-bg"></div>', '', 2700); // 表紙からは、ゆっくり溶ける
     else if (n > step && STEPS[n].enter === 'burst') burst('deshi');
+    else if (n > step && STEPS[n].enter === 'warm') cross('warm', '<div class="warm-bg"></div>', '<div class="light"></div>', 3900);
     step = n;
     if (STEPS[step].type === 'show' && !recall('end')) keep('end', Date.now());
     saveStep(); render();
@@ -287,7 +291,8 @@
     windows();
     views[cur.type](cur);
     // 次の画面の画像を先に読んでおく
-    if ((STEPS[step + 1] || {}).enter) new Image().src = 'images/deshi-shadow.svg';
+    if ((STEPS[step + 1] || {}).type === 'show') new Image().src = 'images/bg-gallery.jpg';
+    if ((STEPS[step + 1] || {}).enter === 'burst') new Image().src = 'images/deshi-shadow.svg';
     // 手書きの手紙の画像は、前の画面で読み込んでおく
     const hand = ((STEPS[step + 1] || {}).parts || []).find((p) => p.hand);
     if (hand) new Image().src = hand.hand;

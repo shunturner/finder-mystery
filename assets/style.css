@@ -11,6 +11,9 @@ body { margin: 0; min-height: 100vh; background: var(--night); color: var(--ink)
 [data-bg=street] #bg { background-image: url(../images/bg-street.jpg); background-position: 88% 50%; }
 [data-bg=building] #bg { background-image: url(../images/bg-building.jpg); }
 [data-bg=building] #bg::after, [data-bg=street] #bg::after { background: #0d2329b3; }
+/* 翌日。朝の光に見えるように、暖かい色を重ねる */
+[data-bg=morning] #bg, .warm-bg { background-image: url(../images/bg-cover.jpg); background-position: 46% 50%; }
+[data-bg=morning] #bg::after, .warm-bg::after { background: linear-gradient(#d08a4459, #4a2812b8 42%, #35190bcc); }
 [data-bg=night] #bg::after { background: none; }
 /* 写真展の壁。題名の文字も背景の画像の中にあるので、写真を動かしても動かない */
 [data-bg=gallery] #bg { bottom: auto; height: 100vh; height: 100lvh; background-image: url(../images/bg-gallery.jpg); background-position: 100% 50%; }
@@ -181,6 +184,18 @@ form label[for] { display: block; font-size: 14px; }
 .big { animation: appear 1.8s 3.4s both; }
 .big ~ * { animation: appear 1s 5.6s both; }
 @keyframes appear { from { opacity: 0; } }
+/* 写真展へ。暖かい光がふわっと広がって、会場が現れる */
+.warm { position: fixed; inset: 0; z-index: 50; overflow: hidden; animation: warm 3.8s ease-in-out both; }
+.warm main { position: absolute; left: 0; right: 0; animation: blur 1.5s ease-in both; }
+.warm-bg { position: absolute; inset: 0; background-size: cover; }
+.warm-bg::after { content: ''; position: absolute; inset: 0; }
+.warm .light { position: absolute; left: 50%; top: 50%; width: 260vmax; height: 260vmax; margin: -130vmax 0 0 -130vmax; background: radial-gradient(closest-side, #fff8e6 0, #ffedc4 38%, #ffd48acc 62%, #ffc36b00); animation: light 3.8s both; }
+.warming #app, .warming #bar { animation: float 1.9s 1.9s ease-out both; }
+@keyframes warm { 0%, 48% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes light { 0% { opacity: 0; } 45%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes light { 0% { opacity: 0; transform: scale(.12); animation-timing-function: cubic-bezier(.4, 0, .3, 1); } 45% { opacity: 1; transform: scale(.85); } 100% { opacity: 1; transform: scale(1.05); } }
+}
 #zoom { border: 0; padding: 0; background: none; max-width: 96vw; max-height: 92vh; }
 #zoom::backdrop { background: #071114f0; }
 #zoom img { display: block; max-width: 96vw; max-height: 92vh; }
