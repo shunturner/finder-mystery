@@ -1,6 +1,6 @@
 // 最後の記念の1枚。ストーリーと同じ縦長（1080×1920）の画像を作る
 window.makeCard = (() => {
-  const W = 1080, H = 1920, X = 70, Y = 230, CW = W - X * 2, CH = 1420; // まわりの余白と、写真が入る部分
+  const W = 1080, H = 1920, X = 70, Y = 310, CW = W - X * 2, CH = 1340; // まわりの余白と、写真が入る部分
   const cache = {};
   const load = (src) => (cache[src] ||= new Promise((ok) => {
     const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete cache[src]; ok(null); }; i.src = src;
@@ -23,11 +23,14 @@ window.makeCard = (() => {
     const mincho = "'Shippori Mincho', 'Hiragino Mincho ProN', serif";
     const rows = comment.trim().split(/\s*\n\s*/), words = [...rows.slice(0, 5), rows.slice(5).join('　')].join('\n').trim(); // 6行まで。続きは最後の行につなげる
     const all = words + facts.flat().join('');
-    const [bg, title, group] = await Promise.all([load(background), load('images/title-cover.png'), team ? load(team) : null,
+    const [bg, station, title, group] = await Promise.all([load(background), load('images/bg-cover.jpg'), load('images/title-cover.png'), team ? load(team) : null,
       document.fonts ? Promise.all([500, 700].map((n) => document.fonts.load(`${n} 40px 'Shippori Mincho'`, all))).catch(() => {}) : null]);
     const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
     const c = canvas.getContext('2d');
     c.fillStyle = '#fff9ef'; c.fillRect(0, 0, W, H);
+    // まわりの余白は、表紙と同じ東京駅の写真。上の余白に丸屋根が見える位置で切り取る
+    if (station) c.drawImage(station, 706, 484, 482, 857, 0, 0, W, H);
+    c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 50; c.fillStyle = '#fff9ef'; c.fillRect(X - 8, Y - 8, CW + 16, CH + 16); c.shadowBlur = 0;
     c.save(); c.beginPath(); c.rect(X, Y, CW, CH); c.clip();
     c.fillStyle = '#0d2329'; c.fillRect(X, Y, CW, CH);
     if (bg) cover(c, bg, X, Y, CW, CH);
