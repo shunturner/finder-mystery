@@ -160,14 +160,14 @@
     puzzle(s) {
       const nos = [].concat(s.no), solved = new Set();
       app.innerHTML = `<h1 class="why">${esc(s.why || G.why)}</h1>${parts(s.parts || [])}${nos.map((no) => `<section class="case" data-no="${no}">
-        <img class="nazo" src="images/case${no}.jpg?v=4" width="1080" height="1080" alt="case ${no}　${esc(G.puzzles[no].alt)}">
+        <img class="nazo" src="images/case${no}.jpg?v=5" width="1080" height="1080" alt="case ${no}　${esc(G.puzzles[no].alt)}">
         <div class="card"><form><label for="answer${no}">case ${no} の答え</label><div class="row"><input id="answer${no}" autocomplete="off" autocapitalize="off" enterkeyhint="done"><button class="main">判定</button></div></form>
           <p class="result" role="status"></p></div>
         <div class="hint"></div></section>`).join('')}`;
       const boxes = [...app.querySelectorAll('.case')];
       const showHint = (box, asking) => {
         const no = +box.dataset.no, h = box.querySelector('.hint');
-        if (hintUsed === no) h.innerHTML = `<img class="nazo" src="images/case${no}-hint.jpg?v=4" width="1080" height="1080" alt="ヒント">`;
+        if (hintUsed === no) h.innerHTML = `<img class="nazo" src="images/case${no}-hint.jpg?v=5" width="1080" height="1080" alt="ヒント">`;
         else if (solved.has(no)) h.innerHTML = '';
         else if (hintUsed) h.innerHTML = `<p class="used">ヒントは case ${hintUsed} で使いました</p>`;
         else if (asking) {
