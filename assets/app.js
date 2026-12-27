@@ -77,12 +77,14 @@
     document.body.classList.add(`${name}ing`);
     setTimeout(() => { old.remove(); document.body.classList.remove(`${name}ing`); }, time);
   };
+  // その人の影がグワッと迫ってきて切り替わる
+  const burst = (id) => cross('burst', '', `<div class="glow"></div><img src="images/${id}-shadow.svg" alt="">`, 3300);
   const go = (n) => {
     const leaving = step === 0 && n > 0;
     // 途中で表紙まで戻っても、写真を撮り始めていれば時刻は測り直さない
     if (leaving && !(photos.team && recall('start'))) { keep('start', Date.now()); keep('end', null); keep('miss', 0); }
     if (leaving) cross('melt', '<div class="melt-bg"></div>', '', 2700); // 表紙からは、ゆっくり溶ける
-    else if (n > step && STEPS[n].enter === 'burst') cross('burst', '', '<div class="glow"></div><img src="images/deshi-shadow.svg" alt="">', 3300);
+    else if (n > step && STEPS[n].enter === 'burst') burst('deshi');
     step = n;
     if (STEPS[step].type === 'show' && !recall('end')) keep('end', Date.now());
     saveStep(); render();
@@ -212,7 +214,17 @@
         const v = new FormData(e.target).getAll('who');
         if (v.length !== s.count) $('result').textContent = `${s.count}人選んでください`;
         else if (v.every((id) => s.answers.includes(id))) next();
-        else { missed(); $('result').textContent = s.wrong; }
+        else {
+          missed();
+          if (!s.wrongSay) { $('result').textContent = s.wrong; return; }
+          // 選ばれた人が怒る。「戻る」で選ぶ画面へ
+          const w = s.wrongSay;
+          burst(w.person);
+          document.body.dataset.bg = 'night'; document.body.dataset.type = 'story'; $('bar').hidden = true;
+          app.innerHTML = `${say(person(w.person).name, w.say)}<button class="main" id="go">${esc(w.button)}</button>`;
+          $('go').onclick = render;
+          scrollTo(0, 0);
+        }
       };
     },
     show(s) {
@@ -275,6 +287,7 @@
     views[cur.type](cur);
     // 次の画面の画像を先に読んでおく
     if ((STEPS[step + 1] || {}).enter) new Image().src = 'images/deshi-shadow.svg';
+    if (cur.wrongSay) new Image().src = `images/${cur.wrongSay.person}-shadow.svg`;
     if (cur.type === 'cover') new Image().src = 'images/bg-building.jpg';
     ((STEPS[step + 1] || {}).parts || []).forEach((p) => { if (p.image) new Image().src = p.image; });
     if ($('go')) $('go').onclick = next;
