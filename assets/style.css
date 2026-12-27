@@ -137,6 +137,12 @@ form label[for] { display: block; font-size: 14px; }
 .last .shot img { max-height: none; }
 .show .last figcaption { margin-top: 14px; padding: 6px 14px; font-size: 15px; line-height: 1.6; }
 .plate { margin-top: 32px; padding: 18px 16px; font-size: 15px; line-height: 2; }
+/* 最後の記念の1枚 */
+.show + .main { margin-top: 14px; }
+.keepsake { display: block; width: min(76vw, 340px); height: auto; aspect-ratio: 9 / 16; margin: 0 auto; background: var(--paper); box-shadow: 0 10px 24px #0009; }
+.made { display: grid; gap: 10px; }
+.made > label, .made legend { font-weight: 700; }
+.made textarea { width: 100%; padding: 10px 12px; border: 2px solid var(--night); border-radius: 4px; background: #fff; color: var(--ink); font: inherit; resize: vertical; }
 #zoom { border: 0; padding: 0; background: none; max-width: 96vw; max-height: 92vh; }
 #zoom::backdrop { background: #071114f0; }
 #zoom img { display: block; max-width: 96vw; max-height: 92vh; }

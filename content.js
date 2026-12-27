@@ -76,7 +76,7 @@ window.GAME = {
 
   // 進む順番。上から1画面ずつ
   //   story … 読む画面   puzzle … 謎（no に2つ並べると同時に出る。why で解く理由を変えられる）   photo … 写真を載せる画面   visit … 話を聞いて、その場所で撮る画面
-  //   after … 写真を載せたあとの話   pick … 人を選ぶ画面   show … 写真展
+  //   after … 写真を載せたあとの話   pick … 人を選ぶ画面   show … 写真展   card … ストーリーに載せられる記念の1枚（画像は assets/card.js で作る）
   //   文章の部品： { text } 地の文  { letter } 手紙  { say, name } 話し言葉  { big } 大きく出す1行  { image } 画像  { envelope } 3秒後に落ちてくる封筒（これより下は、落ちたあとに出る）  { suspects } 容疑者8人の一覧
   steps: [
     { type: 'cover', name: '表紙', bg: 'station' },
@@ -217,6 +217,7 @@ window.GAME = {
 うまく撮れたかどうかは関係ない
 今日、何に心が動いたか
 大事な今を思い出せるなら、それがいい写真なのかもしれない`,
-      last: { src: 'images/last-photo.jpg', caption: 'ウォルター・グラント\n最後の一枚' }, walk: 'とびっきり楽しそうな一枚', city: '心が動いた一枚', team: '写真を愛する人たち' },
+      last: { src: 'images/last-photo.jpg', caption: 'ウォルター・グラント\n最後の一枚' }, walk: 'とびっきり楽しそうな一枚', city: '心が動いた一枚', team: '写真を愛する人たち', button: '記念の一枚を作る' },
+    { type: 'card', name: '記念の一枚', bg: 'night' },
   ],
 };

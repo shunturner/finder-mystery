@@ -61,7 +61,16 @@
   });
 
   // ---------- 部品 ----------
-  const go = (n) => { step = n; saveStep(); render(); };
+  // はじめるを押した時刻と、写真展に着いた時刻。クリア時間に使う
+  const memo = {};
+  const keep = (k, v) => { memo[k] = v; if (!PREVIEW) try { if (v === null) localStorage.removeItem(`finder5w_${k}`); else localStorage.setItem(`finder5w_${k}`, v); } catch (e) { /* 保存できなくても続ける */ } };
+  const recall = (k) => { if (memo[k] === undefined && !PREVIEW) try { memo[k] = localStorage.getItem(`finder5w_${k}`); } catch (e) { /* 記録なし */ } return memo[k] ?? null; };
+  const go = (n) => {
+    if (step === 0 && n > 0) { keep('start', Date.now()); keep('end', null); }
+    step = n;
+    if (STEPS[step].type === 'show' && !recall('end')) keep('end', Date.now());
+    saveStep(); render();
+  };
   const next = () => go(Math.min(step + 1, STEPS.length - 1));
   // 表記のゆれをそろえる
   const norm = (s) => String(s).normalize('NFKC').toLowerCase()
@@ -196,7 +205,41 @@
         <div class="pairs">${G.people.map((p) => hang(shot(p.id, `${p.place}で撮った写真`), p.place)).join('')}
         ${hang(shot('walk', s.walk), s.walk)}${hang(shot('city', s.city), s.city)}${hang(shot('team', s.team), s.team)}</div>
         <div class="last">${hang(`<button type="button" class="shot"><img src="${esc(s.last.src)}" alt="${esc(s.last.caption)}"></button>`, s.last.caption)}</div>
-        <p class="plate">${lines(s.text)}</p></section>`;
+        <p class="plate">${lines(s.text)}</p></section><button class="main" id="go">${esc(s.button)}</button>`;
+    },
+    // ストーリーに載せられる記念の1枚
+    card() {
+      const start = +recall('start'), end = +recall('end') || Date.now(), day = new Date(end), min = Math.max(1, Math.round((end - start) / 60000));
+      const facts = [['日付', `${day.getFullYear()}.${day.getMonth() + 1}.${day.getDate()}`]];
+      if (PREVIEW) facts.push(['クリア時間', '2時間40分']);
+      else if (start) facts.push(['クリア時間', `${min >= 60 ? `${Math.floor(min / 60)}時間` : ''}${min % 60 || min < 60 ? `${min % 60}分` : ''}`]);
+      facts.push(['ヒント使用', hintUsed ? 'あり' : 'なし']);
+      const withTeam = !!photos.team && recall('team') !== 'off';
+      app.innerHTML = `<img class="keepsake" id="card" width="1080" height="1920" alt="記念の一枚">
+        <section class="card made"><label for="comment">感想</label><textarea id="comment" rows="3" maxlength="100" placeholder="100文字まで">${esc(recall('comment') || '')}</textarea>
+          ${photos.team ? `<fieldset class="choices two"><legend>集合写真</legend><label><input type="radio" name="team" value="on"${withTeam ? ' checked' : ''}>入れる</label><label><input type="radio" name="team" value="off"${withTeam ? '' : ' checked'}>入れない</label></fieldset>` : ''}
+          <button type="button" class="main" id="save" disabled>画像を保存・シェアする</button><p class="result" id="result" role="status"></p></section>`;
+      const img = $('card'), save = $('save');
+      let turn = 0, timer, file, url;
+      const draw = async () => {
+        const mine = ++turn, on = app.querySelector('[name=team]:checked');
+        try {
+          const blob = await makeCard({ background: photos.city || 'images/bg-cover.jpg', team: on && on.value === 'on' ? photos.team : null, comment: $('comment').value, facts });
+          if (mine !== turn || !img.isConnected) return;
+          file = new File([blob], 'nazotoki-meet.jpg', { type: 'image/jpeg' });
+          const old = url; url = URL.createObjectURL(blob); img.src = url; save.disabled = false;
+          if (old) setTimeout(() => URL.revokeObjectURL(old), 1000);
+        } catch (e) { if (mine === turn && img.isConnected) $('result').textContent = '画像を作れませんでした\nページを読み込み直してください'; }
+      };
+      $('comment').oninput = () => { keep('comment', $('comment').value); save.disabled = true; clearTimeout(timer); timer = setTimeout(draw, 300); };
+      app.querySelectorAll('[name=team]').forEach((x) => { x.onchange = () => { keep('team', x.value); save.disabled = true; draw(); }; });
+      save.onclick = async () => {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+        }
+        const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
+      };
+      draw();
     },
   };
 
