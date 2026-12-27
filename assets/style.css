@@ -6,8 +6,8 @@ body { margin: 0; min-height: 100vh; background: var(--night); color: var(--ink)
 /* 背景の写真（画面に固定） */
 #bg { position: fixed; inset: 0; z-index: -1; background: var(--night) center / cover; }
 #bg::after { content: ''; position: absolute; inset: 0; background: #0d232966; }
-[data-bg=station] #bg { background-image: url(../images/bg-cover.jpg); background-position: 46% 50%; }
-[data-bg=station] #bg::after { background: linear-gradient(transparent 38%, #0a1518a6 58%, #0a1518d9 78%); }
+[data-bg=station] #bg, .melt-bg { background-image: url(../images/bg-cover.jpg); background-position: 46% 50%; }
+[data-bg=station] #bg::after, .melt-bg::after { background: linear-gradient(transparent 38%, #0a1518a6 58%, #0a1518d9 78%); }
 [data-bg=street] #bg { background-image: url(../images/bg-street.jpg); background-position: 88% 50%; }
 [data-bg=building] #bg { background-image: url(../images/bg-building.jpg); }
 [data-bg=building] #bg::after, [data-bg=street] #bg::after { background: #0d2329b3; }
@@ -143,6 +143,16 @@ form label[for] { display: block; font-size: 14px; }
 .made { display: grid; gap: 10px; }
 .made > label, .made legend { font-weight: 700; }
 .made textarea { width: 100%; padding: 10px 12px; border: 2px solid var(--night); border-radius: 4px; background: #fff; color: var(--ink); font: inherit; resize: vertical; }
+/* 表紙から次の画面へ、ゆっくり溶ける */
+.melt { position: fixed; inset: 0; z-index: 50; overflow: hidden; animation: melt 2.6s ease-in-out both; }
+.melt main { position: absolute; left: 0; right: 0; animation: blur 1.5s ease-in both; }
+.melt-bg { position: absolute; inset: 0; background-size: cover; background-color: var(--night); }
+.melt-bg::after { content: ''; position: absolute; inset: 0; }
+.melting #app, .melting #bar { animation: float 1.5s 1.1s ease-out both; }
+@keyframes melt { to { opacity: 0; } }
+@keyframes blur { to { opacity: 0; filter: blur(10px); } }
+@keyframes float { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) { @keyframes float { from { opacity: 0; transform: translateY(14px); } } }
 #zoom { border: 0; padding: 0; background: none; max-width: 96vw; max-height: 92vh; }
 #zoom::backdrop { background: #071114f0; }
 #zoom img { display: block; max-width: 96vw; max-height: 92vh; }

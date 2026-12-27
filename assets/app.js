@@ -65,8 +65,20 @@
   const memo = {};
   const keep = (k, v) => { memo[k] = v; if (!PREVIEW) try { if (v === null) localStorage.removeItem(`finder5w_${k}`); else localStorage.setItem(`finder5w_${k}`, v); } catch (e) { /* 保存できなくても続ける */ } };
   const recall = (k) => { if (memo[k] === undefined && !PREVIEW) try { memo[k] = localStorage.getItem(`finder5w_${k}`); } catch (e) { /* 記録なし */ } return memo[k] ?? null; };
+  // 表紙の写しを上に重ねて、ゆっくり溶かしながら次の画面を出す
+  const melt = () => {
+    const old = document.createElement('div');
+    old.className = 'melt'; old.inert = true;
+    old.innerHTML = `<div class="melt-bg"></div><main style="top:${-scrollY}px">${app.innerHTML.replace(/ id="[^"]*"/g, '')}</main>`;
+    document.body.append(old);
+    document.body.classList.add('melting');
+    setTimeout(() => { old.remove(); document.body.classList.remove('melting'); }, 2700);
+  };
   const go = (n) => {
-    if (step === 0 && n > 0) { keep('start', Date.now()); keep('end', null); }
+    const leaving = step === 0 && n > 0;
+    // 途中で表紙まで戻っても、写真を撮り始めていれば時刻は測り直さない
+    if (leaving && !(photos.team && recall('start'))) { keep('start', Date.now()); keep('end', null); }
+    if (leaving) melt();
     step = n;
     if (STEPS[step].type === 'show' && !recall('end')) keep('end', Date.now());
     saveStep(); render();
@@ -253,10 +265,11 @@
     document.body.dataset.bg = cur.bg;
     document.body.dataset.type = cur.type;
     $('bar').hidden = cur.type === 'cover';
-    $('back').hidden = step < 2;
+    $('back').hidden = step < 1;
     windows();
     views[cur.type](cur);
     // 次の画面の画像を先に読んでおく
+    if (cur.type === 'cover') new Image().src = 'images/bg-building.jpg';
     ((STEPS[step + 1] || {}).parts || []).forEach((p) => { if (p.image) new Image().src = p.image; });
     if ($('go')) $('go').onclick = next;
     scrollTo(0, 0);
