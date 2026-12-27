@@ -139,7 +139,21 @@ form label[for] { display: block; font-size: 14px; }
 .works .shot { padding: 5px; border-width: 8px; }
 .show .works figcaption { margin-top: 7px; font-size: clamp(9px, 2.8vw, 11px); }
 /* 最後の一枚は、1枚だけ大きく */
-.works + .pairs, .last { margin-top: 56px; }
+.mine, .last { margin-top: 56px; }
+/* 参加者の写真は、大きさも高さもばらばらに */
+.mine { display: grid; grid-template-columns: repeat(50, 1fr); row-gap: 30px; align-items: start; }
+.mine figure { grid-column: span 50; }
+.mine figure:nth-child(1) { grid-column: 1 / span 30; }
+.mine figure:nth-child(2) { grid-column: 32 / span 19; margin-top: 64px; }
+.mine figure:nth-child(3) { grid-column: 2 / span 21; margin-top: 44px; }
+.mine figure:nth-child(4) { grid-column: 25 / span 26; }
+.mine figure:nth-child(5) { grid-column: 4 / span 38; }
+.mine figure:nth-child(6) { grid-column: 21 / span 30; }
+.mine figure:nth-child(7) { grid-column: 1 / span 19; grid-row: 4; margin-top: 78px; }
+.mine figure:nth-child(8) { grid-column: 5 / span 43; }
+.mine figure:nth-child(6) { grid-row: 4; }
+.mine figure:is(:nth-child(2), :nth-child(3), :nth-child(7)) .shot { padding: 5px; border-width: 9px; }
+.mine figure:is(:nth-child(5), :nth-child(8)) .shot { padding: 12px; border-width: 15px; }
 .last .shot { padding: 16px; border-width: 18px; }
 .last .shot img { max-height: none; }
 .show .last figcaption { margin-top: 14px; padding: 6px 14px; font-size: 15px; line-height: 1.6; }
@@ -208,6 +222,8 @@ form label[for] { display: block; font-size: 14px; }
 #zoom { border: 0; padding: 0; background: none; max-width: 96vw; max-height: 92vh; }
 #zoom::backdrop { background: #071114f0; }
 #zoom img { display: block; max-width: 96vw; max-height: 92vh; }
+/* 写真展の写真は、木枠のまま大きく（白いふちは付けない） */
+#zoom.framed img { border: 18px solid #7a4826; border-image: url(../images/wood-frame.png) 48 stretch; }
 /* 制作用の一覧 */
 .wide main { max-width: 1200px; color: #fff; }
 .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
