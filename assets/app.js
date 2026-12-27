@@ -6,9 +6,9 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const text = (s) => esc(s).replace(/\n/g, '<br>');
   // 1行ずつ左端をそろえて並べる。どの行も右端まで書いてから折り返す
-  // 「一枚」「2人」などは切らない。最後の行が1文字だけになるときは、最後の2文字をまとめて次の行へ送る
+  // 「一枚」「2人」や写真家の名前は切らない。最後の行が1文字だけになるときは、最後の2文字をまとめて次の行へ送る
   const lines = (s) => String(s ?? '').split('\n').map((l) => {
-    const t = l.replace(/([一0-9])(?=[0-9通枚人回年月])/g, '$1\u2060');
+    const t = l.replace(/([一0-9])(?=[0-9通枚人回年月])/g, '$1\u2060').replace(/遠藤一会|遠藤/g, (n) => [...n].join('\u2060'));
     const m = t.match(/^(.*?)((?:[^、。！？」\u2060](?:\u2060[^、。！？」\u2060])*){2}[、。！？」]*)$/);
     return `<span class="ln">${!t ? '<br>' : m ? `${esc(m[1])}<span class="end">${esc(m[2]).replace(/」$/, '<span class="close">」</span>')}</span>` : esc(t)}</span>`;
   }).join('');
@@ -100,7 +100,7 @@
     return `<blockquote>${p ? face(p.id) : ''}<b>${lines(name)}</b><p><i>「</i>${lines(`${body}」`)}</p></blockquote>`;
   };
   const part = (p) => {
-    if (p.hand) return `<article class="letter"><img class="hand" src="${p.hand}" width="889" height="3236" alt="${esc(`${p.letter}\n${p.from}`)}"></article>`;
+    if (p.hand) return `<article class="letter"><img class="hand" src="${p.hand}" width="889" height="3241" alt="${esc(`${p.letter}\n${p.from}`)}"></article>`;
     if (p.letter) return `<article class="letter"><p>${lines(p.letter)}</p>${p.from ? `<p class="from">${esc(p.from)}</p>` : ''}</article>`;
     if (p.say) return say(p.name, p.say);
     if (p.big) return `<p class="big">${lines(p.big)}</p>`;
