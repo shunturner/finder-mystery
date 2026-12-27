@@ -35,13 +35,14 @@ window.makeCard = (() => {
     c.fillStyle = '#0d2329'; c.fillRect(X, Y, CW, CH);
     if (bg) cover(c, bg, X, Y, CW, CH);
     const shade = c.createLinearGradient(0, Y, 0, Y + CH);
-    (group ? [[0, .72], [.3, .42], [.52, .42], [.78, .8], [1, .88]] : [[0, .66], [.28, .3], [.36, .12], [.56, .14], [.76, .7], [1, .86]]).forEach(([at, a]) => shade.addColorStop(at, `rgba(8,20,24,${a})`));
+    (group ? [[0, .72], [.3, .42], [.52, .42], [.78, .8], [1, .88]] : [[0, .4], [.25, .5], [.6, .55], [.8, .72], [1, .86]]).forEach(([at, a]) => shade.addColorStop(at, `rgba(8,20,24,${a})`));
     c.fillStyle = shade; c.fillRect(X, Y, CW, CH);
 
     // タイトル
     const tw = 800, th = title ? tw * title.naturalHeight / title.naturalWidth : 0;
     c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 20;
-    if (title) c.drawImage(title, (W - tw) / 2, Y + 50, tw, th);
+    const heading = (y) => title && c.drawImage(title, (W - tw) / 2, y, tw, th);
+    if (group) heading(Y + 50);
     const top = Y + 50 + th + 40;
 
     // 日付・クリア時間・ヒント（下から積む）
@@ -59,15 +60,19 @@ window.makeCard = (() => {
     c.shadowBlur = 0; c.fillStyle = 'rgba(255,216,154,.7)'; c.fillRect(X + 60, bottom - 122, CW - 120, 2);
     bottom -= 122 + 40;
 
-    // 感想
+    // 感想。集合写真がないときは真ん中に置き、タイトルをそのすぐ上に下げる
+    let above = Y + (CH - 182) / 2 + th / 2; // 感想もないときは、タイトルが真ん中
     if (words) {
-      let size = 40, l; const max = group ? 300 : 560;
+      let size = 40, l; const max = group ? 300 : 460;
       do { c.font = `500 ${size}px ${mincho}`; l = wrap(c, words, CW - 140); size -= 2; } while (l.length * (size + 2) * 1.65 > max && size > 18);
       const line = (size + 2) * 1.65, w = Math.max(...l.map((t) => c.measureText(t).width)), x = (W - Math.min(w, CW - 140)) / 2;
+      if (!group) { bottom = Y + CH / 2 + l.length * line / 2; above = bottom - l.length * line - 70; }
       c.textAlign = 'left'; c.fillStyle = '#fff'; c.shadowBlur = 14;
       l.forEach((t, i) => c.fillText(t, x, bottom - (l.length - 1 - i) * line - 12));
       bottom -= l.length * line + 34;
     }
+
+    if (!group) { c.shadowBlur = 20; heading(above - th); }
 
     // 集合写真。形はそのまま、空いているところに入る大きさで
     if (group) {
