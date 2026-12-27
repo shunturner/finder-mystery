@@ -96,7 +96,7 @@ window.GAME = {
 話を聞き、その場所に立ち、カメラを構えて確かめてくれ
 
 犯人を探し出し、写真を取り戻してほしい` }] },
-    { type: 'photo', name: 'メンバーとの写真', key: 'team', bg: 'building', button: '捜査を始める', parts: [{ text: `写真を探す仲間がそろった
+    { type: 'photo', name: 'メンバーとの写真', key: 'team', bg: 'building', button: '捜査を始める', parts: [{ text: `写真を探す仲間が揃ったら
 捜査を始める前に、全員で一枚撮っておこう` }] },
     { type: 'story', name: '犯人からの手紙', bg: 'building', title: '作戦会議をしていると、一通の手紙が届いた', button: '問いに答える', parts: [{ letter: `写真を探しているみなさまへ
 

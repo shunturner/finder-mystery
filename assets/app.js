@@ -279,8 +279,11 @@
 
   // 駅舎の窓。5つの場所の写真を載せると明かりがつく
   const windows = () => {
-    const cur = STEPS[step];
-    $('windows').innerHTML = G.people.map((p, i) => `<i class="${photos[p.id] ? 'lit' : ''} ${cur.person === p.id ? 'now' : ''}">${i + 1}</i>`).join('');
+    // 「捜査を始める」を押すまでは出さない
+    $('windows').hidden = step <= STEPS.findIndex((s) => s.key === 'team');
+    // 色が変わるのは、今の容疑者の数字だけ（途中の休憩では、直前の容疑者のまま）
+    const now = STEPS[step].person || (STEPS.slice(step).some((s) => s.person) && (STEPS.slice(0, step).reverse().find((s) => s.person) || {}).person);
+    $('windows').innerHTML = G.people.map((p, i) => `<i${now === p.id ? ' class="lit"' : ''}>${i + 1}</i>`).join('');
   };
   const render = () => {
     const cur = STEPS[step];
