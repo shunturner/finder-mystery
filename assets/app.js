@@ -100,7 +100,7 @@
     return `<blockquote>${p ? face(p.id) : ''}<b>${lines(name)}</b><p><i>「</i>${lines(`${body}」`)}</p></blockquote>`;
   };
   const part = (p) => {
-    if (p.letter) return `<article class="letter"><p>${lines(p.letter)}</p>${p.from ? `<p class="from">${esc(p.from)}</p>` : ''}</article>`;
+    if (p.letter) return `<article class="letter${p.hand ? ' hand' : ''}"><p>${lines(p.letter)}</p>${p.from ? `<p class="from">${esc(p.from)}</p>` : ''}</article>`;
     if (p.say) return say(p.name, p.say);
     if (p.big) return `<p class="big">${lines(p.big)}</p>`;
     if (p.image) return `<div class="frame"><img src="${esc(p.image)}" alt="${esc(p.alt)}"></div>`;
@@ -287,6 +287,9 @@
     views[cur.type](cur);
     // 次の画面の画像を先に読んでおく
     if ((STEPS[step + 1] || {}).enter) new Image().src = 'images/deshi-shadow.svg';
+    // 手書き風の文字は、手紙の前の画面で読み込んでおく
+    const hand = ((STEPS[step + 1] || {}).parts || []).find((p) => p.hand);
+    if (hand && document.fonts) document.fonts.load("20px 'Zen Kurenaido'", hand.letter + hand.from).catch(() => {});
     if (cur.wrongSay) new Image().src = `images/${cur.wrongSay.person}-shadow.svg`;
     if (cur.type === 'cover') new Image().src = 'images/bg-building.jpg';
     ((STEPS[step + 1] || {}).parts || []).forEach((p) => { if (p.image) new Image().src = p.image; });
