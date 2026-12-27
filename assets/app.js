@@ -243,24 +243,34 @@
         <p class="plate">${lines(s.text)}</p></section><button class="main" id="go">${esc(s.button)}</button>`;
     },
     // ストーリーに載せられる記念の1枚
-    card() {
+    card(s) {
       const start = +recall('start'), end = +recall('end') || Date.now(), day = new Date(end), min = Math.max(1, Math.round((end - start) / 60000));
       const facts = [['日付', `${day.getFullYear()}.${day.getMonth() + 1}.${day.getDate()}`]];
       if (PREVIEW) facts.push(['クリア時間', '2時間40分']);
       else if (start) facts.push(['クリア時間', `${min >= 60 ? `${Math.floor(min / 60)}時間` : ''}${min % 60 || min < 60 ? `${min % 60}分` : ''}`]);
       facts.push(['ヒント使用', hintUsed ? 'あり' : 'なし']);
       facts.push(['間違えた回数', `${+recall('miss') || 0}回`]);
-      const withTeam = !!photos.team && recall('team') !== 'off';
+      const withTeam = recall('team') !== 'off', own = !!photos.card && recall('pick') === 'own';
+      const radio = (name, value, on, label) => `<label><input type="radio" name="${name}" value="${value}"${on ? ' checked' : ''}>${label}</label>`;
       app.innerHTML = `<img class="keepsake" id="card" width="1080" height="1920" alt="記念の一枚">
         <section class="card made"><label for="comment">感想</label><textarea id="comment" rows="3" maxlength="100" placeholder="100文字まで">${esc(recall('comment') || '')}</textarea>
-          ${photos.team ? `<fieldset class="choices two"><legend>集合写真</legend><label><input type="radio" name="team" value="on"${withTeam ? ' checked' : ''}>入れる</label><label><input type="radio" name="team" value="off"${withTeam ? '' : ' checked'}>入れない</label></fieldset>` : ''}
+          <fieldset class="choices two"><legend>集合写真</legend>${radio('team', 'on', withTeam, '入れる')}${radio('team', 'off', !withTeam, '入れない')}</fieldset>
+          <fieldset class="choices two" id="which"><legend>入れる写真</legend>${radio('pick', 'default', !own, 'このまま')}${radio('pick', 'own', own, '自分で選ぶ')}</fieldset>
+          <label class="file" id="own"><span class="sub" id="pick"></span><input id="file" type="file" accept="image/*"></label>
           <button type="button" class="main" id="save" disabled>画像を保存・シェアする</button><p class="result" id="result" role="status"></p></section>`;
       const img = $('card'), save = $('save');
       let turn = 0, timer, file, url;
+      const chosen = (name) => app.querySelector(`[name=${name}]:checked`).value;
+      // 「入れる」のときだけ写真を選べる。「自分で選ぶ」のときは、写真を選ぶボタンも出す
+      const options = () => {
+        $('which').hidden = chosen('team') === 'off';
+        $('own').hidden = chosen('team') === 'off' || chosen('pick') !== 'own';
+        $('pick').textContent = photos.card ? '別の写真に変える' : '写真を選ぶ';
+      };
       const draw = async () => {
-        const mine = ++turn, on = app.querySelector('[name=team]:checked');
+        const mine = ++turn;
         try {
-          const blob = await makeCard({ background: photos.city || 'images/bg-cover.jpg', team: on && on.value === 'on' ? photos.team : null, comment: $('comment').value, facts });
+          const blob = await makeCard({ background: photos.city || 'images/bg-cover.jpg', team: chosen('team') === 'off' ? null : (chosen('pick') === 'own' && photos.card) || s.team, comment: $('comment').value, facts });
           if (mine !== turn || !img.isConnected) return;
           file = new File([blob], 'nazotoki-meet.jpg', { type: 'image/jpeg' });
           const old = url; url = URL.createObjectURL(blob); img.src = url; save.disabled = false;
@@ -268,13 +278,30 @@
         } catch (e) { if (mine === turn && img.isConnected) $('result').textContent = '画像を作れませんでした\nページを読み込み直してください'; }
       };
       $('comment').oninput = () => { keep('comment', $('comment').value); save.disabled = true; clearTimeout(timer); timer = setTimeout(draw, 300); };
-      app.querySelectorAll('[name=team]').forEach((x) => { x.onchange = () => { keep('team', x.value); save.disabled = true; draw(); }; });
+      app.querySelectorAll('[name=team], [name=pick]').forEach((x) => {
+        x.onchange = () => {
+          keep(x.name, x.value); options(); save.disabled = true; draw();
+          if (x.name === 'pick' && x.value === 'own' && !photos.card) $('file').click();
+        };
+      });
+      $('file').onchange = async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const result = $('result');
+        result.textContent = '写真を読み込んでいます…'; save.disabled = true;
+        let blob;
+        try { blob = await shrink(f); } catch (err) { result.textContent = 'この写真は読み込めませんでした\n別の写真を選んでください'; draw(); return; }
+        photos.card = URL.createObjectURL(blob);
+        if (!PREVIEW) try { await savePhoto('card', blob); } catch (err) { /* 保存できなくても、この画面では使える */ }
+        if (!img.isConnected) return;
+        result.textContent = ''; options(); draw();
+      };
       save.onclick = async () => {
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
         }
         const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
       };
+      options();
       draw();
     },
   };

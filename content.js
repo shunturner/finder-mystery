@@ -231,6 +231,6 @@ Vが２つあるのに変だろって言ったらあいつ悲しそうな顔し�
         { src: 'images/endo-kumo.jpg', caption: '遠藤 一会\n雲' },
       ],
       last: { src: 'images/last-photo.jpg?v=2', caption: '遠藤 一会\n扇型の窓' }, walk: 'とびっきり楽しそうな一枚', city: '心が動いた一枚', team: '写真を愛する人たち', button: '記念の一枚を作る' },
-    { type: 'card', name: '記念の一枚', bg: 'night' },
+    { type: 'card', name: '記念の一枚', bg: 'night', team: 'images/team.jpg' },
   ],
 };

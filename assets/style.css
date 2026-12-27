@@ -163,6 +163,7 @@ form label[for] { display: block; font-size: 14px; }
 .keepsake { display: block; width: min(76vw, 340px); height: auto; aspect-ratio: 9 / 16; margin: 0 auto; background: var(--paper); box-shadow: 0 10px 24px #0009; }
 .made { display: grid; gap: 10px; }
 .made > label, .made legend { font-weight: 700; }
+.made [hidden] { display: none; }
 .made textarea { width: 100%; padding: 10px 12px; border: 2px solid var(--night); border-radius: 4px; background: #fff; color: var(--ink); font: inherit; resize: vertical; }
 /* 表紙から次の画面へ、ゆっくり溶ける */
 .melt { position: fixed; inset: 0; z-index: 50; overflow: hidden; animation: melt 2.6s ease-in-out both; }
