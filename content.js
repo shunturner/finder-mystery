@@ -219,12 +219,13 @@ Vが２つあるのに変だろって言ったらあいつ悲しそうな顔し�
 うまく撮れたかどうかは関係ない
 今日、何に心が動いたか
 大事な今を思い出せるなら、それがいい写真なのかもしれない`,
-      // 遠藤の写真。最後の一枚の手前に、3枚ずつ小さめに飾る
+      // 遠藤の写真7枚。写真展の最初に、小さめに 2枚・3枚・2枚 と飾る
       works: [
         { src: 'images/endo-gin.jpg', caption: '遠藤 一会\n銀の人' },
+        { src: 'images/endo-sakana.jpg', caption: '遠藤 一会\nゆれる魚' },
         { src: 'images/endo-kujira.jpg', caption: '遠藤 一会\nクジラのVサイン' },
         { src: 'images/endo-nanohana.jpg', caption: '遠藤 一会\n冬のなのはな' },
-        { src: 'images/endo-sakana.jpg', caption: '遠藤 一会\nゆれる魚' },
+        { src: 'images/endo-sakuranbo.jpg', caption: '遠藤 一会\nさくらんぼ' },
         { src: 'images/endo-hinata.jpg', caption: '遠藤 一会\nひなた' },
         { src: 'images/endo-kumo.jpg', caption: '遠藤 一会\n雲' },
       ],
