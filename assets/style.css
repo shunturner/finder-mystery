@@ -39,7 +39,7 @@ ul { padding-left: 1.2em; }
 .cover .note { margin-top: 16px; font-size: min(14px, 4.2vw); }
 .card, .letter, .meet, blockquote { background: var(--paper); padding: 22px 20px; border-radius: 4px; }
 .letter { font-family: var(--mincho); font-size: 17px; line-height: 2.1; padding: 40px 26px; color: #3a2614; border-radius: 2px;
-  background: url(../images/paper.jpg) center / cover;
+  background: url(../images/paper.jpg?v=2) center / cover;
   box-shadow: inset 0 0 46px #7a4d1a8c, inset 0 0 8px #5a3510a6, 0 10px 24px #0009; }
 .hand { font-family: 'Zen Kurenaido', var(--mincho); font-size: 20px; line-height: 1.95; -webkit-text-stroke: .3px; }
 .letter .from { text-align: right; margin-top: 16px; }
