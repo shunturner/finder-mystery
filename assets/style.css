@@ -132,6 +132,10 @@ form label[for] { display: block; font-size: 14px; }
 .show .shot img { width: auto; max-width: 100%; max-height: 40vh; }
 .show figcaption, .plate { background: #fffaf0; color: #3a2614; font-family: var(--mincho); box-shadow: 0 2px 5px #3a1e0a59; }
 .show figcaption { width: fit-content; margin: 10px auto 0; padding: 2px 4px; font-size: 12px; line-height: 1.5; white-space: nowrap; }
+/* 遠藤の写真は、小さめに3枚ずつ */
+.works { grid-template-columns: repeat(3, 1fr); gap: 18px 10px; }
+.works .shot { padding: 5px; border-width: 8px; }
+.show .works figcaption { margin-top: 7px; font-size: clamp(9px, 2.8vw, 11px); }
 /* 最後の一枚は、1枚だけ大きく */
 .works, .last { margin-top: 56px; }
 .last .shot { padding: 16px; border-width: 18px; }
