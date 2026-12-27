@@ -219,6 +219,13 @@ Vが２つあるのに変だろって言ったらあいつ悲しそうな顔し�
 うまく撮れたかどうかは関係ない
 今日、何に心が動いたか
 大事な今を思い出せるなら、それがいい写真なのかもしれない`,
+      // 遠藤の写真。最後の一枚の手前に、2枚ずつ飾る
+      works: [
+        { src: 'images/endo-gin.jpg', caption: '遠藤 一会\n銀の人' },
+        { src: 'images/endo-kujira.jpg', caption: '遠藤 一会\nクジラのVサイン' },
+        { src: 'images/endo-nanohana.jpg', caption: '遠藤 一会\n冬のなのはな' },
+        { src: 'images/endo-sakana.jpg', caption: '遠藤 一会\nゆれる魚' },
+      ],
       last: { src: 'images/last-photo.jpg?v=2', caption: '遠藤 一会\n扇型の窓' }, walk: 'とびっきり楽しそうな一枚', city: '心が動いた一枚', team: '写真を愛する人たち', button: '記念の一枚を作る' },
     { type: 'card', name: '記念の一枚', bg: 'night' },
   ],

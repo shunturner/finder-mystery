@@ -234,10 +234,12 @@
     },
     show(s) {
       const hang = (img, caption) => (img ? `<figure>${img}<figcaption>${text(caption)}</figcaption></figure>` : '');
+      const work = (w) => hang(`<button type="button" class="shot"><img src="${esc(w.src)}" alt="${esc(w.caption)}"></button>`, w.caption);
       app.innerHTML = `<section class="show"><h1 class="sr">写真展　${esc(s.title)}</h1>
         <div class="pairs">${G.people.map((p) => hang(shot(p.id, `${p.place}で撮った写真`), p.place)).join('')}
         ${hang(shot('walk', s.walk), s.walk)}${hang(shot('city', s.city), s.city)}${hang(shot('team', s.team), s.team)}</div>
-        <div class="last">${hang(`<button type="button" class="shot"><img src="${esc(s.last.src)}" alt="${esc(s.last.caption)}"></button>`, s.last.caption)}</div>
+        <div class="pairs works">${s.works.map(work).join('')}</div>
+        <div class="last">${work(s.last)}</div>
         <p class="plate">${lines(s.text)}</p></section><button class="main" id="go">${esc(s.button)}</button>`;
     },
     // ストーリーに載せられる記念の1枚

@@ -133,7 +133,7 @@ form label[for] { display: block; font-size: 14px; }
 .show figcaption, .plate { background: #fffaf0; color: #3a2614; font-family: var(--mincho); box-shadow: 0 2px 5px #3a1e0a59; }
 .show figcaption { width: fit-content; margin: 10px auto 0; padding: 2px 4px; font-size: 12px; line-height: 1.5; white-space: nowrap; }
 /* 最後の一枚は、1枚だけ大きく */
-.last { margin-top: 56px; }
+.works, .last { margin-top: 56px; }
 .last .shot { padding: 16px; border-width: 18px; }
 .last .shot img { max-height: none; }
 .show .last figcaption { margin-top: 14px; padding: 6px 14px; font-size: 15px; line-height: 1.6; }
