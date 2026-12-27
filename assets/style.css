@@ -222,8 +222,8 @@ form label[for] { display: block; font-size: 14px; }
 #zoom { border: 0; padding: 0; background: none; max-width: 96vw; max-height: 92vh; }
 #zoom::backdrop { background: #071114f0; }
 #zoom img { display: block; max-width: 96vw; max-height: 92vh; }
-/* 写真展の写真は、木枠のまま大きく（白いふちは付けない） */
-#zoom.framed img { border: 18px solid #7a4826; border-image: url(../images/wood-frame.png) 48 stretch; }
+/* 写真展の写真は、木枠と白いふちのまま大きく */
+#zoom.framed img { padding: 14px; background: #fdfbf6; border: 18px solid #7a4826; border-image: url(../images/wood-frame.png) 48 stretch; }
 /* 制作用の一覧 */
 .wide main { max-width: 1200px; color: #fff; }
 .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
