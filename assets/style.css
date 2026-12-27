@@ -86,9 +86,6 @@ blockquote .face { width: 64px; }
     84% { transform: translate(3px, -9%) rotate(-2deg); animation-timing-function: ease-in; }
     100% { transform: rotate(-4deg); }
   }
-  .big { animation: appear 1.8s 1.4s both; }
-  .big ~ * { animation: appear 1s 3.6s both; }
-  @keyframes appear { from { opacity: 0; } }
 }
 button, input { font: inherit; }
 button { cursor: pointer; }
@@ -180,6 +177,10 @@ form label[for] { display: block; font-size: 14px; }
   }
   @keyframes settle { from { opacity: 0; transform: scale(.9); } }
 }
+/* 遠藤の秘密。間をおいてから、ゆっくり浮かぶ */
+.big { animation: appear 1.8s 3.4s both; }
+.big ~ * { animation: appear 1s 5.6s both; }
+@keyframes appear { from { opacity: 0; } }
 #zoom { border: 0; padding: 0; background: none; max-width: 96vw; max-height: 92vh; }
 #zoom::backdrop { background: #071114f0; }
 #zoom img { display: block; max-width: 96vw; max-height: 92vh; }
